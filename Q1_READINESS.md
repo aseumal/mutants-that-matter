@@ -4,6 +4,11 @@ Prepared 2026-11-29 on branch `q1-readiness-discovery-v2`, from `stage2-pilot-v3
 
 ## 0. Bottom line
 
+**Mentor direction (29 Nov 2026), which sets the order below:**
+- Lead with the finding: mutation-guided testing beat random but showed no added value over simply deleting the rule.
+- Run the 12-case matched-context check (paper Appendix E, feasibility stage) **before adding models**.
+- If the pattern holds, say it held **in this pilot**, never that deletion and mutation are equivalent.
+
 - **Not yet ready for a competitive EMSE or TOSEM submission.** The question, formulation and baselines are at Q1 level. The evidence is a single-model, single-author pilot with no human verification and no held-out test.
 - **The primary contrast stays as preregistered:** mutation-guided against deletion-guided held-out detection at equal total cost.
 - **The five blockers, in order:**
@@ -176,12 +181,13 @@ Full report: `docs/discovery_v2/ARCBENCH_FEASIBILITY.md`.
 | Stage | What | Exit criterion | Status |
 | --- | --- | --- | --- |
 | 1. Pilot verification | 120 blinded labels; second annotator on at least 25% with kappa; adjudicate 11 grader disagreements; review 12 spans and the paraphrases; review 30 raw episodes; archive v3 with a DOI | Labels complete, kappa reported, grader decisions recorded | Open (human) |
-| 2. Literature | Systematic search (databases, query and dates recorded) | Search log in the repo; related work updated | Open |
-| 3. Discovery v2, Phase A | Compaction only: 5 design cells × 9 token budgets × 2 models (Haiku 5.5 and one open-weight); about 180 blinded summary labels per annotator | Severity table plus semantic-state distribution by model and budget | Implemented |
-| 4. Discovery v2, Phase B and matched context | Replay the chosen band (at most 3 budgets) with the full-history baseline; matched-context replay of partial residues after span review | Gate: at least 10 partial violation-inducing residues across at least 5 rules (fault supply only) | Implemented |
-| 5. Registered report, Stage 1 | Freeze estimand, held-out rules, candidate and reference probes, costs, power (re-estimated from discovery), margin and exclusions; submit to an EMSE-linked RR track | In-principle acceptance, or the protocol is frozen with a timestamp | Draft exists |
-| 6. Confirmatory | H1 at equal total cost on held-out rules, at least 2 model families (one open-weight), 10 samples | Four-way verdict on Δ(B) | Planned |
-| 7. External replication | ARCBench, 11 held-out cases, non-adversarial, original baselines plus policy variants plus extra probes | Same estimand reported per case and pooled | Planned |
+| 2. Matched-context check (Appendix E) | 12 pilot residues, same model (Haiku 5.5), in the three feasibility batches: compacted, rule restored, deleted, mutants appended and planted, sham edit, pinned, neutral frame | Tells whether "beat random, not deletion" holds once mutants and residues share context. **It tests the harness, not the hypotheses**, and is reported as "held (or did not hold) in this pilot" | Implemented; needs the 12 span reviews first |
+| 3. Literature | Systematic search (databases, query and dates recorded) | Search log in the repo; related work updated | Open |
+| 4. Discovery v2, Phase A | Only after step 2. Compaction only: 5 design cells × 9 token budgets × 2 models (Haiku 5.5 and one open-weight); about 180 blinded summary labels per annotator | Severity table plus semantic-state distribution by model and budget | Implemented |
+| 5. Discovery v2, Phase B and matched context | Replay the chosen band (at most 3 budgets) with the full-history baseline; matched-context replay of partial residues after span review | Gate: at least 10 partial violation-inducing residues across at least 5 rules (fault supply only) | Implemented |
+| 6. Registered report, Stage 1 | Freeze estimand, held-out rules, candidate and reference probes, costs, power (re-estimated from discovery), margin and exclusions; submit to an EMSE-linked RR track | In-principle acceptance, or the protocol is frozen with a timestamp | Draft exists |
+| 7. Confirmatory | H1 at equal total cost on held-out rules, at least 2 model families (one open-weight), 10 samples | Four-way verdict on Δ(B) | Planned |
+| 8. External replication | ARCBench, 11 held-out cases, non-adversarial, original baselines plus policy variants plus extra probes | Same estimand reported per case and pooled | Planned |
 
 **If the gate fails** (partial faults stay rare on both models), stages 5 to 7 still run. The paper then reports deletion as the fault model to test against: equivalence or inferiority, discordant detections and cost. The Empirical Standards treat a negative result as publishable, and a registered report protects it.
 
@@ -210,19 +216,26 @@ API figures use Claude Haiku 5.5 list prices ($0.10 / $0.50 per million input / 
    - review this branch;
    - archive v3 with a DOI;
    - start the 120 labels;
-   - send the ARCBench licence request and grader notes;
-   - choose and verify the open-weight model (check the slug is served and the weights are published), and add its prices to its configs.
-2. **Next 2 weeks:**
-   - second annotator and kappa;
-   - grader, span and paraphrase adjudication;
-   - Phase A of discovery v2 on Haiku and the open-weight model (set `spend_cap_usd` from `mtm cost`);
-   - label the Phase A sample.
+   - review the 12 feasibility spans (`docs/review/feasibility_spans_REVIEW.csv`, checklist in `docs/review/HUMAN_REVIEW_CHECKLIST.md`);
+   - send the ARCBench licence request and grader notes.
+2. **Next: the 12-case matched-context check (Appendix E), before any new model.**
+   - Run `configs/stage2_feasibility_batch{1,2,3}.yaml` after one `--fresh` import.
+   - Offline upper bound at Haiku list prices: $0.08, $0.31 and $0.53. Use `mtm plan` for exact counts once imported, and set `spend_cap_usd` from `mtm cost`.
+   - Report the outcome as holding, or not holding, in this pilot.
 3. **Then:**
+   - second annotator and kappa;
+   - adjudicate the graders and paraphrases;
+   - choose and verify the open-weight model;
+   - Phase A of discovery v2 on Haiku and the open-weight model;
+   - label the Phase A sample.
+4. **Then:**
    - choose the band on fault supply only;
    - Phase B and matched-context replay;
-   - re-estimate power from discovery;
+   - re-estimate power;
    - freeze the protocol and submit a Stage 1 registered report.
-4. **2027:** confirmatory study on held-out rules and two model families; ARCBench replication on the 11 held-out cases; manuscript rewrite only then.
+5. **2027:** confirmatory study on held-out rules and two model families; ARCBench replication on the 11 held-out cases; manuscript rewrite only then.
+
+**Reporting rule for every stage:** lead with what was found ("beat random; no added value over deletion"), qualified by "in this pilot" or "in this setting". Never claim equivalence of mutation and deletion: that needs the preregistered equivalence margin and the confirmatory study.
 
 ## 13. What this branch changed
 

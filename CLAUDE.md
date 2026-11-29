@@ -83,14 +83,19 @@ Done: pilot v3 (Claude Haiku 5.5 low effort, 30 rules, 120 residues, 5,076 episo
 analyses, Stage 2 code (implemented, not run), discovery v2 code and configs (branch q1-readiness-discovery-v2,
 implemented, mock-tested only). Class talk (~Nov 14) is past; its outcome is not recorded here.
 
-Next, in order (details in Q1_READINESS.md section 12):
-1. No spend: archive v3 with a DOI; hand-label `labels_a.csv` (author alone, blinded); second annotator on >= 25%;
-   adjudicate the 11 grader disagreements, 12 spans and paraphrases; ask ARCBench authors about the licence.
-2. Systematic literature search (ARCBench arXiv:2611.03223 is now read; see Q1_READINESS.md section 1).
-3. Discovery v2 Phase A (`configs/discovery_v2/phaseA/`, compaction only) on Haiku and one verified open-weight model;
-   label the blinded sample (`mtm label-sample`); choose the band on fault supply only; then Phase B and matched replay.
-4. Freeze the protocol (registered report Stage 1), then the held-out confirmatory study (H1 unchanged) and the
+Next, in order (details in Q1_READINESS.md section 12; order set by mentor feedback 2026-11-29):
+1. No spend: archive v3 with a DOI; hand-label `labels_a.csv` (author alone, blinded); review the 12 feasibility
+   spans; ask ARCBench authors about the licence.
+2. Run the 12-case matched-context check (paper Appendix E; stage2_feasibility_batch{1,2,3}) BEFORE adding models.
+   Report "held / did not hold in this pilot", never equivalence of deletion and mutation.
+3. Second annotator (>= 25%, kappa); adjudicate the 11 grader disagreements and paraphrases; systematic literature search.
+4. Discovery v2 Phase A (`configs/discovery_v2/phaseA/`) on Haiku and one verified open-weight model; label the blinded
+   sample; choose the band on fault supply only; then Phase B and matched replay.
+5. Freeze the protocol (registered report Stage 1), then the held-out confirmatory study (H1 unchanged) and the
    ARCBench non-adversarial replication on its 11 held-out cases. Manuscript rewrite only after new results.
+
+Lead every write-up with the finding: mutation-guided testing beat random but showed no added value over deleting the
+rule, in this pilot.
 
 Interpretation rules: compaction severity is a candidate explanation of the pilot's deletion pattern, not a cause.
 Semantic state (labels) and behavioral state (replay) are separate axes (`mtm/taxonomy.py`); "deletion-like" is
