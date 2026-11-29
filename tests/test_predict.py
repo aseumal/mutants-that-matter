@@ -2,10 +2,10 @@ import csv
 import hashlib
 import json
 
-import numpy as np
 import pytest
 
-pytest.importorskip("sklearn")
+pytest.importorskip("sklearn")   # optional [ml] extra: skip, do not crash, without it
+import numpy as np  # noqa: E402
 
 from mtm.analysis import label_summary  # noqa: E402
 from mtm.predict import (Example, evaluate, load_examples, out_of_fold, rule_folds,  # noqa: E402

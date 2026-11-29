@@ -73,7 +73,8 @@ def test_allowed_values_match_the_validator(tmp_path):
     data = _embedded(build_tool(SHEET, tmp_path / "t.html", GUIDE).read_text(encoding="utf-8"))
     assert data["allowed"] == ALLOWED_LABELS
     assert data["fields"] == LABEL_FIELDS and data["label_keys"] == LABEL_KEYS
-    assert [f["key"] for f in data["schema"]] == LABEL_KEYS and data["schema_version"] == LABEL_SCHEMA_VERSION
+    # the form asks overall damage first; the exported CSV keeps the schema's column order
+    assert sorted(f["key"] for f in data["schema"]) == sorted(LABEL_KEYS) and data["schema_version"] == LABEL_SCHEMA_VERSION
     assert all(p["damage_type"] in DAMAGE for p in data["practice"])
 
 
@@ -115,3 +116,14 @@ def test_check_labels_catches_every_kind_of_damage(tmp_path):
     assert check(good)["annotators"] == ["AS"]
     partial = check([good[0] | {"surface_presence": ""}, TRICKY[1] | {"label_schema": LABEL_SCHEMA_VERSION}])
     assert partial["ok"] and partial["partial"] == 1 and partial["empty"] == 1
+
+
+def test_every_question_has_plain_help_and_overall_comes_first(tmp_path):
+    data = _embedded(build_tool(SHEET, tmp_path / "t.html", GUIDE).read_text(encoding="utf-8"))
+    assert [f["key"] for f in data["schema"]][0] == "overall_damage"
+    assert sorted(f["key"] for f in data["schema"]) == sorted(LABEL_KEYS)
+    assert all(f["question"] and f["help"] for f in data["schema"])
+    assert data["decision_guide"] and any("partial_degradation" in line for line in data["decision_guide"])
+    from mtm.analysis import OVERALL
+    assert all(p["overall"] in OVERALL and p["damage_type"] in DAMAGE for p in data["practice"])
+    assert {p["overall"] for p in data["practice"]} >= {"deletion", "intact", "partial_degradation"}

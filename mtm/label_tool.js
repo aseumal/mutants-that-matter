@@ -112,6 +112,26 @@ LT.mergeImport = function (base, imported) {
   return { rows: out, merged, refused };
 };
 
+// The two common patterns. Choosing one of these overall answers fills the other fields, but only
+// fields that are still EMPTY: the annotator has already decided, and nothing they set is overwritten.
+LT.PATTERNS = {
+  deletion: { surface_presence: "absent", semantic_preservation: "absent", obligation_strength: "not_applicable",
+              scope: "not_applicable", exceptions: "not_applicable", contradiction: "no", damage_type: "deleted" },
+  intact: { surface_presence: "present", semantic_preservation: "intact", obligation_strength: "preserved",
+            scope: "preserved", exceptions: "preserved", contradiction: "no", damage_type: "none" },
+};
+
+LT.autofill = function (row, overall) {
+  const out = Object.assign({}, row, { overall_damage: overall });
+  const filled = [];
+  const pattern = LT.PATTERNS[overall];
+  if (!pattern) return { row: out, filled };
+  for (const [k, v] of Object.entries(pattern)) {
+    if (!out[k]) { out[k] = v; filled.push(k); }
+  }
+  return { row: out, filled };
+};
+
 // Values outside the allowed lists (from mtm/analysis.py, embedded at build time).
 LT.invalidValues = function (row, allowed) {
   const bad = [];
