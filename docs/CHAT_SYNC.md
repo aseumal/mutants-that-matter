@@ -1,0 +1,60 @@
+# Sync from claude.ai chat sessions
+
+Last updated 2026-11-29. This holds decisions and open items from Anthony's chat sessions that are not recorded elsewhere in the repo. Read it together with `CLAUDE.md`, `Q1_READINESS.md` and `PROJECT_HANDOFF.md`.
+
+## Branches (state on 2026-11-29)
+
+| Branch | State | Action |
+| --- | --- | --- |
+| `main` | Stale: only the October harness | Bring up to date once PR #2 is reviewed |
+| `drought-lessons` | Stale, superseded (its ideas are covered in `stage2-pilot-v3`) | Close; do not merge |
+| `stage2-pilot-v3` | Pilot v3, Stage 2 code, paper draft | Base of PR #2 |
+| `q1-readiness-discovery-v2` | Q1 readiness, discovery v2, ARCBench feasibility; **draft PR #2** | Review, then merge into `stage2-pilot-v3`, then into `main` |
+
+Local-only data (`runs/`, `archive/`) is gitignored. Switching branches does not touch it, but it has no off-machine copy until the DOI archive is made.
+
+## Decisions
+
+1. **Mentor feedback (29 Nov):**
+   - Lead with the finding: mutation-guided testing beat random but showed no added value over deleting the rule.
+   - Run the 12-case matched-context check (paper Appendix E) before adding models.
+   - If the pattern holds, say it held in this pilot, never that deletion and mutation are equivalent.
+   (Already reflected in `CLAUDE.md` and `Q1_READINESS.md`.)
+2. **The primary confirmatory contrast is unchanged:** mutation-guided against deletion-guided held-out detection at equal total cost (H1).
+3. **Compaction severity is a candidate explanation of the pilot's deletion pattern, not a cause.** ARCBench's budget sweep (run under volume injection) showed little partial retention even at 750 to 2,500 tokens; its partial retention depended mainly on model and strategy.
+4. **Two separate axes:** semantic state (human labels) and behavioral state (replay). "Deletion-like" is behavioral only.
+5. **ARCBench is the external benchmark**, non-adversarial only, with 11 held-out cases. Reuse its graders unchanged and validate them. Do not redistribute modified code until the licence is clarified.
+6. **No manuscript rewrite until new results exist.** Only the targeted corrections below.
+
+## Open choices for Anthony
+
+- [ ] Paper corrections: add `\todo{}` markers at the 7 spots below so you write the wording yourself (recommended), or make minimal edits to those sentences only?
+- [ ] Should FDAH (`docs/discovery_v2/FDAH.md`, section 6) replace H4 in `PREREGISTRATION_DRAFT.md`?
+- [ ] Which open-weight model? Candidate Qwen3.6-27B: verify the provider slug is served and the weights are published, then enter prices in its configs.
+- [ ] Merge order for PR #2 (see the table above).
+
+## Paper: 7 targeted corrections (not a rewrite)
+
+1. **Related work, ARCBench TODO (around line 73).** It is now read (arXiv:2611.03223). Add a paragraph and a bib entry. Its main-experiment finding is that the rule is usually retained but disobeyed. "Lost in Context Compaction" (arXiv:2608.11242) is COMPINT, which ARCBench draws five cases from; read it next.
+2. **RQ1 heading (around line 156):** "compaction damage was mostly deletion-like" sounds semantic, but the evidence is behavioral. Something like: "violation-inducing residues mostly failed like rule deletion".
+3. **Discussion:** one or two sentences stating that compaction severity is a candidate explanation, as in decision 3.
+4. **Scope boundary:** a rule kept intact but disobeyed cannot be represented by mutating the rule text (ARCBench's dominant case).
+5. **Limitations:** cite Baltes et al. (EMSE 2027, 32:64, DOI 10.1007/s10664-026-10922-3). Guideline 6 makes an open LLM a must for benchmarking studies, or a stated reason why not.
+6. **Planned design (around line 266) and the gaps table (around line 290):** replace "30 to 150 words" with the discovery v2 design (token budgets, two model families, compactor prompt, history length, full-history baseline), pointing to `docs/discovery_v2/`.
+7. **Wang et al.:** cite one arXiv version explicitly. v5's abstract gives 76.47% vs 44.15%; the review quoted 77.4% vs 41.6%.
+
+Still open, and only Anthony can do them: the framework check, the RQ1 label table, the AI statement and acknowledgments, and the data DOI.
+
+## Human tasks (unchanged priority)
+
+1. Label 120 pilot residues, blinded (`mtm label-tool`). Only the author: no AI and no one else sees the answers on real rows.
+2. Review the 12 feasibility spans (`docs/review/feasibility_spans_REVIEW.csv`). **These block the Appendix E run.**
+3. Second annotator on at least 25%, with kappa. A TARA cohort member has offered (Sundays only).
+4. Adjudicate the 11 grader disagreements (`docs/review/grader_challenges.yaml`) and check the paraphrases.
+5. Archive `runs/pilot-haiku-v3` with a DOI.
+6. Email the ARCBench authors (draft in `docs/discovery_v2/ARCBENCH_FEASIBILITY.md` section 7).
+
+## Related projects (separate repos, not in this one)
+
+- **RecMutant:** make the 8/8 designed-fault result secondary. Lead with: every check can pass when it relies on state produced by the faulty pipeline. Priority: one side-by-side comparison of the existing check and the planned independent reference, on the same fault runs and the same clean runs.
+- **Green Metrics (SPEI drought):** the repair changed both inputs and targets. Follow-up: a 2 × 2 of inputs (old or repaired) × targets (old or repaired), for ridge and Chronos-2 on the same split. Compare models within each target version, never raw scores across target versions.

@@ -76,6 +76,9 @@ Claude and still need the author's review.
 
 ## Status (as of 2026-11-29)
 
+First read `docs/CHAT_SYNC.md`: decisions and open choices from claude.ai chat sessions, branch state, the 7
+targeted paper corrections, and mentor feedback on the related projects.
+
 Readiness: see `Q1_READINESS.md` (not yet Q1-ready; blockers are human verification, literature, discovery on
 2 model families, held-out confirmatory, ARCBench replication). Handoff with all pilot numbers: `PROJECT_HANDOFF.md`.
 
