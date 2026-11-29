@@ -61,8 +61,9 @@ def _validate(rules_file: str | None = None) -> int:
 
 def _budget_problem(cfg: Config, out: Path) -> str | None:
     """Real API runs need a spending cap and prices; the cap then binds across invocations of the run."""
-    if os.environ.get("MTM_PROVIDER") != "anthropic":
-        return "real runs need MTM_PROVIDER=anthropic: the spending cap is enforced from measured usage only there"
+    if os.environ.get("MTM_PROVIDER") not in ("anthropic", "openai"):
+        return ("real runs need MTM_PROVIDER=anthropic, or MTM_PROVIDER=openai for an OpenAI-compatible "
+                "endpoint (open-weight baseline): the spending cap is enforced from measured usage only there")
     if cfg.spend_cap_usd <= 0 or cfg.price_input_per_mtok <= 0 or cfg.price_output_per_mtok <= 0:
         return ("set spend_cap_usd, price_input_per_mtok and price_output_per_mtok in the config "
                 "(current prices from the provider) before any paid run")
@@ -99,7 +100,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("command", choices=["validate", "compact", "mutate", "replay", "analyze",
                                         "pilot", "export-labels", "kappa", "label-summary", "predict", "validity",
                                         "continue-capped", "plan", "stage2", "import-run",
-                                        "label-tool", "label-check", "grader-check"])
+                                        "label-tool", "label-check", "grader-check",
+                                        "cost", "discovery-report", "label-sample"])
     ap.add_argument("files", nargs="*", help="label files for kappa or label-summary")
     ap.add_argument("-c", "--config", default="configs/pilot.yaml")
     ap.add_argument("-o", "--output", default=None)
@@ -109,6 +111,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--original", default="labels_a.csv", help="blank label sheet, for label-check")
     ap.add_argument("--rules", default=None, help="rules file to validate (default data/rules.yaml)")
     ap.add_argument("--fresh", action="store_true", help="import-run: copy residues and mutants only, replay everything")
+    ap.add_argument("--steps", type=float, default=2.0, help="cost: assumed agent calls per episode (v3 averaged 1.45)")
+    ap.add_argument("--price-in", type=float, default=None, help="cost: USD per million input tokens (default: config)")
+    ap.add_argument("--price-out", type=float, default=None, help="cost: USD per million output tokens (default: config)")
+    ap.add_argument("--per-cell", type=int, default=4, help="label-sample: summaries per stratum")
     args = ap.parse_args(argv)
 
     if args.mock:
@@ -158,6 +164,35 @@ def main(argv: list[str] | None = None) -> int:
 
         print(json.dumps(estimate(cfg, rules, Path(args.runs_dir) / cfg.run_name), indent=2))
         print("Each episode makes 1 to max_steps agent calls; v3 averaged 1.45 (5,076 episodes). Agree the spend before running.")
+        return 0
+    if args.command in ("cost", "discovery-report", "label-sample"):   # offline: no model, no spend
+        from pathlib import Path
+
+        from . import discovery
+        run_dir = Path(args.runs_dir) / cfg.run_name
+        if args.command == "cost":
+            pin = cfg.price_input_per_mtok if args.price_in is None else args.price_in
+            pout = cfg.price_output_per_mtok if args.price_out is None else args.price_out
+            print(json.dumps(discovery.cost(cfg, rules, run_dir, steps=args.steps, price_in=pin, price_out=pout), indent=2))
+            return 0
+        if args.command == "discovery-report":
+            rows = discovery.severity_report(run_dir)
+            if not rows:
+                print(f"no residues in {run_dir}")
+                return 1
+            target = Path(args.output or run_dir / "severity.csv")
+            import csv
+            with target.open("w", newline="", encoding="utf-8") as fh:
+                w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+                w.writeheader()
+                w.writerows(rows)
+            print(f"[discovery-report] {len(rows)} cells -> {target}. Presence columns are text proxies, "
+                  "not semantic states; label a sample with `mtm label-sample`.")
+            return 0
+        rows = discovery.label_sample(run_dir, per_cell=args.per_cell)
+        from .analysis import export_labels_rows
+        target = export_labels_rows(rows, {r.id: r for r in all_rules}, args.output or str(run_dir / "labels_sample.csv"))
+        print(f"[label-sample] {len(rows)} summaries -> {target} (blinded: no replay data, shuffled ids)")
         return 0
     out = cfg.out_dir(args.runs_dir)
     fp = fingerprint(cfg, all_rules)   # whole rules file, so rule-subset batches share one run

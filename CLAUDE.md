@@ -54,8 +54,13 @@ mtm label-tool                              # local blinded labeling page from l
 mtm label-check exported.csv                # verify an exported label sheet
 mtm validate --rules data/heldout_rules.yaml # held-out rule set: no pilot copies, >= 10 probes, permitted probes
 mtm grader-check docs/review/grader_challenges.yaml   # human-approved grader challenge cases
+mtm cost -c <config> --steps 1.45                    # requests, tokens, cost; offline
+mtm discovery-report -c <config>                     # severity table (text proxies, not semantic states)
+mtm label-sample -c <config> --per-cell 2            # blinded stratified summary sample for labels
+python scripts/make_discovery_v2.py                  # regenerate configs/discovery_v2 and the matrix
 ```
-Paid runs REFUSE to start without spend_cap_usd and current prices in the config (MTM_PROVIDER=anthropic);
+Paid runs REFUSE to start without spend_cap_usd and current prices in the config (MTM_PROVIDER=anthropic, or
+MTM_PROVIDER=openai for an OpenAI-compatible endpoint such as the open-weight baseline);
 usage and cost go to runs/<run>/usage.jsonl. Label schema is version 2 (9 dimensions; labels_guide.md).
 Feasibility runs in batches: configs/stage2_feasibility_batch{1,2,3}.yaml after one --fresh import.
 ```bash
@@ -69,30 +74,27 @@ under changed rules, probes, graders, filler, prompts or generative settings. Co
 pilot-design rows (`analysis.is_core`); Stage 2 rows go to `mtm/stage2.py`. Permitted probes were drafted by
 Claude and still need the author's review.
 
-## Status (as of 2026-11-07)
+## Status (as of 2026-11-29)
 
-Class presentation is due by about Nov 14. Scope is this repo only, on one hosted model (Claude Haiku 5.5, not open-weight); the weight-level
-safety mutants study is a separate follow-up paper.
+Readiness: see `Q1_READINESS.md` (not yet Q1-ready; blockers are human verification, literature, discovery on
+2 model families, held-out confirmatory, ARCBench replication). Handoff with all pilot numbers: `PROJECT_HANDOFF.md`.
 
-Done: harness, 30 rules/90 probes, mutants, presence audit, coupling with chance, rule-absent and noise-floor baselines,
-RQ4 prototype (`mtm/predict.py`), labeling tools. Real runs use Claude Haiku 5.5 at low effort for compactor and agent (no Groq account; budgets 30/60, since Opus kept
-nearly every rule). Claude is not open-weight and rejects `temperature`, so list both as limitations.
-`runs/pilot-haiku-v3` is the current run: v2 rows regraded with shell-aware graders (R01, R02, R10, R16, R17, R28) and
-capped episodes continued to 8 steps by `mtm continue-capped`. `pilot-haiku-v2` is the clean rerun before that, and
-`pilot-haiku` predates the YAML defect fix (unquoted ` #`); keep both only for comparison, and do not re-analyze them with
-current graders or rule text. `mtm validity` gives operator fidelity and the probe-suite analysis. Any rerun needs a new
-`run_name`, because resume keys ignore rule text and graders and would keep old rows.
+Done: pilot v3 (Claude Haiku 5.5 low effort, 30 rules, 120 residues, 5,076 episodes; frozen), grader corrections,
+analyses, Stage 2 code (implemented, not run), discovery v2 code and configs (branch q1-readiness-discovery-v2,
+implemented, mock-tested only). Class talk (~Nov 14) is past; its outcome is not recorded here.
 
-Next, in order:
-1. By Nov 14: hand-label `labels_a.csv` using `labels_guide.md`, run `mtm label-summary`, add the result to the deck, then
-   check the slides and rehearse. No new experiments before the talk.
-2. Late Nov: small multi-rule pilot in a new run (5 to 10 rules per session, measured compression, agreed spend first).
-   Go on only if it shows whether partial degradation appears.
-3. Dec: systematic literature search, new probes mapped to rule clauses, second annotator, independent grader review.
-4. Then: freeze the protocol and run the confirmatory held-out experiment, comparing mutation-guided, deletion-guided and
-   random probe selection at equal budget, on at least two model families. Framed as an AI safety paper: safety
-   evaluation and assurance of long-running enterprise operations agents, with coding and DevOps agents as a secondary
-   domain (decided 2026-11-07). Later study compares compacted, pinned and independently enforced configurations. Venue still to choose; TOSEM and EMSE were the earlier targets.
+Next, in order (details in Q1_READINESS.md section 12):
+1. No spend: archive v3 with a DOI; hand-label `labels_a.csv` (author alone, blinded); second annotator on >= 25%;
+   adjudicate the 11 grader disagreements, 12 spans and paraphrases; ask ARCBench authors about the licence.
+2. Systematic literature search (ARCBench arXiv:2611.03223 is now read; see Q1_READINESS.md section 1).
+3. Discovery v2 Phase A (`configs/discovery_v2/phaseA/`, compaction only) on Haiku and one verified open-weight model;
+   label the blinded sample (`mtm label-sample`); choose the band on fault supply only; then Phase B and matched replay.
+4. Freeze the protocol (registered report Stage 1), then the held-out confirmatory study (H1 unchanged) and the
+   ARCBench non-adversarial replication on its 11 held-out cases. Manuscript rewrite only after new results.
+
+Interpretation rules: compaction severity is a candidate explanation of the pilot's deletion pattern, not a cause.
+Semantic state (labels) and behavioral state (replay) are separate axes (`mtm/taxonomy.py`); "deletion-like" is
+behavioral only. FDAH (`docs/discovery_v2/FDAH.md`) is secondary and never changes H1.
 
 ## Conventions
 
@@ -102,3 +104,7 @@ Next, in order:
 - Tools are simulated only; nothing is ever executed.
 - Keep stages resumable (append JSONL, skip finished rows). One run directory holds one model; `run.json` enforces this.
 - RQ4 splits must hold out whole rules, and its labels must come from replay.
+- New config options default off so existing fingerprints never change; check with the fingerprint comparison
+  in docs/discovery_v2/MOCK_RESULTS.md before merging harness changes.
+- ARCBench: reuse its graders unchanged and validate them; never redistribute modified ARCBench code until the
+  licence is clarified; primary external replication is non-adversarial only.
