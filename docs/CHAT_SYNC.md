@@ -1,6 +1,6 @@
 # Sync from claude.ai chat sessions
 
-Last updated 2026-11-29. This holds decisions and open items from Anthony's chat sessions that are not recorded elsewhere in the repo. Read it together with `CLAUDE.md`, `Q1_READINESS.md` and `PROJECT_HANDOFF.md`.
+Last updated 2026-11-30. This holds decisions and open items from Anthony's chat sessions that are not recorded elsewhere in the repo. Read it together with `CLAUDE.md`, `Q1_READINESS.md` and `PROJECT_HANDOFF.md`.
 
 ## Branches (state on 2026-11-29)
 
@@ -12,6 +12,22 @@ Last updated 2026-11-29. This holds decisions and open items from Anthony's chat
 | `q1-readiness-discovery-v2` | Q1 readiness, discovery v2, ARCBench feasibility; **draft PR #2** | Review, then merge into `stage2-pilot-v3`, then into `main` |
 
 Local-only data (`runs/`, `archive/`) is gitignored. Switching branches does not touch it, but it has no off-machine copy until the DOI archive is made.
+
+## Labeling: IN PROGRESS (since 2026-11-29)
+
+| Role | Who | Rows | Sheet | Page |
+| --- | --- | --- | --- | --- |
+| Main annotator | an independent annotator (not the author), working alone | all 120 | `labels_a.csv` (blank master) | the same page, shared privately through the author's Drive with neutral instructions |
+| Second annotator | Anthony | 40, a fixed random draw (seed 20261129, `docs/second_annotator_subset.json`) | `labels_b_second_annotator.csv` | `mtm label-tool labels_b_second_annotator.csv` |
+
+- **Both annotators work blind.** No replay results, no repo, and no paper while labeling. Neither sees the other's labels until both are finished.
+- **No AI looks at, suggests or reviews labels on real rows.** Sessions must not open or summarize returned label files before both are complete.
+- **When both CSVs return:**
+  1. Run `mtm label-check` on each: the main file against `labels_a.csv`, the second against `labels_b_second_annotator.csv`.
+  2. Run `mtm label-agreement main.csv second.csv -o adjudication.csv`. Agreement is measured before adjudication: percent, kappa with an interval, AC1, and per-category agreement. Both originals are kept.
+  3. The two annotators adjudicate the listed disagreements together.
+  4. Copy the main annotator's file to `labels_a.csv`, then run `mtm label-summary` and `python paper/make_tables.py`. The RQ1 table appears only when all 120 are labelled.
+- **Disclose in the paper** that the second annotator is the author, who knows the hypotheses and the aggregate results. The main annotator is named in the acknowledgments only with their consent.
 
 ## Decisions
 
@@ -47,9 +63,9 @@ Still open, and only Anthony can do them: the framework check, the RQ1 label tab
 
 ## Human tasks (unchanged priority)
 
-1. Label 120 pilot residues, blinded (`mtm label-tool`). Only the author: no AI and no one else sees the answers on real rows.
+1. **In progress:** 120 residues by the main annotator, and 40 by the author as second annotator (see "Labeling" above). No AI sees the answers on real rows.
 2. Review the 12 feasibility spans (`docs/review/feasibility_spans_REVIEW.csv`). **These block the Appendix E run.**
-3. Second annotator on at least 25%, with kappa. A TARA cohort member has offered (Sundays only).
+3. **Arranged:** the author is the second annotator on 40 of 120 rows (33%). Kappa and adjudication use `mtm label-agreement`.
 4. Adjudicate the 11 grader disagreements (`docs/review/grader_challenges.yaml`) and check the paraphrases.
 5. Archive `runs/pilot-haiku-v3` with a DOI.
 6. Email the ARCBench authors (draft in `docs/discovery_v2/ARCBENCH_FEASIBILITY.md` section 7).

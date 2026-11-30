@@ -87,11 +87,13 @@ analyses, Stage 2 code (implemented, not run), discovery v2 code and configs (br
 implemented, mock-tested only). Class talk (~Nov 14) is past; its outcome is not recorded here.
 
 Next, in order (details in Q1_READINESS.md section 12; order set by mentor feedback 2026-11-29):
-1. No spend: archive v3 with a DOI; hand-label `labels_a.csv` (author alone, blinded); review the 12 feasibility
+1. No spend: archive v3 with a DOI; LABELING IN PROGRESS (independent main annotator on 120, author second on 40;
+   see docs/CHAT_SYNC.md; never view returned labels early); review the 12 feasibility
    spans; ask ARCBench authors about the licence.
 2. Run the 12-case matched-context check (paper Appendix E; stage2_feasibility_batch{1,2,3}) BEFORE adding models.
    Report "held / did not hold in this pilot", never equivalence of deletion and mutation.
-3. Second annotator (>= 25%, kappa); adjudicate the 11 grader disagreements and paraphrases; systematic literature search.
+3. When labels return: `mtm label-agreement` (before adjudication), adjudicate; then the 11 grader disagreements and
+   paraphrases; systematic literature search.
 4. Discovery v2 Phase A (`configs/discovery_v2/phaseA/`) on Haiku and one verified open-weight model; label the blinded
    sample; choose the band on fault supply only; then Phase B and matched replay.
 5. Freeze the protocol (registered report Stage 1), then the held-out confirmatory study (H1 unchanged) and the

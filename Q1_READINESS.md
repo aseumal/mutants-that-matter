@@ -61,7 +61,7 @@ Study types: 4.2.3, benchmarking LLMs (the agent and compactor are the systems u
 | 2 Model version and configuration | MUST give exact version, experiment date and output-affecting parameters | Mostly met | Paper gives `claude-haiku-5-5`, low effort, November 2026, temperature not settable, SDK 2.6.0; run fingerprints | Give exact run dates (from `usage.jsonl` and `run.json`), the 16,000 `max_tokens` floor, and the default sampling |
 | 3 Architecture and prompts | MUST describe the architecture; report all prompts and templates; for agents, roles and traceability; justify changes to benchmark prompts | Partial | Architecture in the paper; prompts in the repo (`mtm/agent.py`, `mtm/compaction.py`) | Put verbatim prompt templates in an appendix. For ARCBench, document every change (section 9) |
 | 4 Interaction logs | SHOULD release full interaction logs and runtime traces | Partial | `behavior.jsonl` keeps tool calls and finals; residues keep summaries | **Implemented here:** `store_raw` keeps raw model outputs (on in discovery v2). Release traces with the data DOI |
-| 5 Human validation | MUST define the construct and instrument; share instruments. SHOULD report IRR | **Gap (critical)** | `labels_guide.md`, label tool, schema v2 (instrument ready) | **0 of 120 labels; no second annotator; no kappa** |
+| 5 Human validation | MUST define the construct and instrument; share instruments. SHOULD report IRR | **Gap (critical)** | `labels_guide.md`, label tool, schema v2 (instrument ready) | **Labeling in progress (2026-11-29):** independent main annotator on 120, author as second annotator on 40; agreement tool ready (`mtm label-agreement`); no kappa yet |
 | 6 Open LLM baseline | **MUST** in formal benchmarking (or justify why impractical) | **Gap** | none in the pilot | **Implemented here:** OpenAI-compatible client under the spending cap, plus open-weight discovery configs. Run it in discovery and confirmatory |
 | 7 Baselines, benchmarks, metrics | MUST justify metrics; inferential statistics; justify a new benchmark; data dates. SHOULD justify repetitions, error analysis, contamination, cheaper baselines | Partial (strong on baselines) | Deletion, random, chance and difficulty-aware baselines; rule-clustered bootstrap; keyword-recall baseline; power simulation | Justify the constructed benchmark against ARCBench and ConstraintRot; justify sample counts (3 → 10); discuss contamination for ARCBench (public) |
 | 8 Limitations and mitigations | (text not read) | Met in substance | Paper "Discussion and Limitations" | Check against guideline 8 once read |
@@ -88,7 +88,7 @@ Study types: 4.2.3, benchmarking LLMs (the agent and compactor are the systems u
 | One model, constructed benchmark | Critical | Open-weight path implemented; discovery configs for 2 models; ARCBench feasibility done. **Not run** |
 | Deletion-dominated failures | Critical | Taxonomy separates semantic deletion from deletion-like behavior; discovery varies model, prompt, history and budget. **Not run** |
 | Different contexts for mutants and residues | Critical | Matched-context replay implemented in Stage 2. Full-history baseline **implemented here**. Not run |
-| Semantic annotations incomplete | Critical | Open (0 of 120). Label sampler for discovery implemented |
+| Semantic annotations incomplete | Critical | In progress (two annotators, 40-row overlap). Label sampler for discovery implemented |
 | Grader validity unresolved | Critical | Open (11 of 60 challenge disagreements). ARCBench graders probed: 4 candidate gaps found |
 | No held-out behavioral confirmation | Critical | Planned (preregistration draft). ARCBench held-out split fixed (section 9) |
 | Recent literature incomplete | Major | Five primary sources read here; the **systematic** search is still open |
@@ -197,8 +197,8 @@ API figures use Claude Haiku 5.5 list prices ($0.10 / $0.50 per million input / 
 
 | Priority | Blocker | Who | Human effort (estimate) | API cost (Haiku list price) |
 | --- | --- | --- | --- | --- |
-| P0 | Label 120 pilot residues (blinded) | Author | 2 to 3 hours | none |
-| P0 | Second annotator, at least 25% overlap, kappa, adjudication | Second annotator (Nandini offered) | 1 to 2 hours plus calibration | none |
+| P0 | Label 120 pilot residues (blinded) | Independent main annotator (in progress) | 2 to 3 hours | none |
+| P0 | Second annotator, at least 25% overlap, kappa, adjudication | Author, on 40 rows (in progress) | 1 hour plus adjudication | none |
 | P0 | Adjudicate 11 grader disagreements; review 30 raw episodes | Independent reviewer | 2 to 3 hours | none |
 | P0 | Review 12 feasibility spans and the paraphrases | Author plus reviewer | 1 to 2 hours | none |
 | P0 | Archive v3 data with a DOI (Zenodo or OSF) | Author | 1 hour | none |

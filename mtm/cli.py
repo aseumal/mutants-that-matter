@@ -17,6 +17,7 @@
     mtm import-run -c configs/stage2_matched.yaml --source pilot-haiku-v3  start a run from a finished one
     mtm label-tool [labels_a.csv] [-o labeling/label_tool.html]  local labeling page (no network, blinded)
     mtm label-check exported.csv [--original labels_a.csv]       verify an exported label sheet
+    mtm label-agreement main.csv second.csv [-o adjudication.csv]  agreement before adjudication, per dimension
     mtm grader-check docs/review/grader_challenges.yaml          run approved grader challenge cases
 
 Add --mock to run with the deterministic mock model (no API key needed).
@@ -100,7 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("command", choices=["validate", "compact", "mutate", "replay", "analyze",
                                         "pilot", "export-labels", "kappa", "label-summary", "predict", "validity",
                                         "continue-capped", "plan", "stage2", "import-run",
-                                        "label-tool", "label-check", "grader-check",
+                                        "label-tool", "label-check", "label-agreement", "grader-check",
                                         "cost", "discovery-report", "label-sample"])
     ap.add_argument("files", nargs="*", help="label files for kappa or label-summary")
     ap.add_argument("-c", "--config", default="configs/pilot.yaml")
@@ -137,6 +138,18 @@ def main(argv: list[str] | None = None) -> int:
         result = grader_challenges(args.files[0], load_rules(args.rules or DEFAULT_RULES))
         print(json.dumps(result, indent=2))
         return 0 if result["ready"] else 1
+    if args.command == "label-agreement":
+        from .agreement import agreement, write_adjudication
+
+        if len(args.files) != 2:
+            ap.error("label-agreement needs the main annotator's CSV and the second annotator's CSV")
+        result = agreement(args.files[0], args.files[1])
+        print(json.dumps(result, indent=2))
+        if args.output:
+            n = write_adjudication(args.files[0], args.files[1], args.output)
+            print(f"[label-agreement] {n} disagreements written to {args.output} for joint adjudication; "
+                  "the original labels stay unchanged")
+        return 0 if result["schema_ok"] and result["shared_rows"] else 1
     if args.command == "label-check":
         from .labeltool import check_labels
 
