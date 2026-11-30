@@ -74,3 +74,12 @@ Still open, and only Anthony can do them: the framework check, the RQ1 label tab
 
 - **RecMutant:** make the 8/8 designed-fault result secondary. Lead with: every check can pass when it relies on state produced by the faulty pipeline. Priority: one side-by-side comparison of the existing check and the planned independent reference, on the same fault runs and the same clean runs.
 - **Green Metrics (SPEI drought):** the repair changed both inputs and targets. Follow-up: a 2 × 2 of inputs (old or repaired) × targets (old or repaired), for ridge and Chronos-2 on the same split. Compare models within each target version, never raw scores across target versions.
+
+## External audit (2026-11-30, "Deep Research Audit"): triage
+
+The auditor could not find the repo (it is public: `aseumal/mutants-that-matter`), so its code points were generic. Checked against the code:
+
+- **Already done:** leave-one-rule-out split with tests (`tests/test_predict.py`: folds never share a rule, held-out rule never in mutant training); resume refuses changed rules, probes, graders or prompts (fingerprint in `run.json`) and checks expected keys per cycle; per-call usage in `usage.jsonl`; matched context, sham edits, permitted probes (Stage 2); fault-supply gate (not a mutants-look-good gate); four-way verdict with m = 5; deletion baseline and equal-cost estimand; offline CI; provenance and archive hashes.
+- **Fixed now:** "What Compression Preserves" was labelled NeurIPS 2026 in a paper TODO; it is a 2026 FAST workshop paper, venue to verify. The stale "174 tests" count is now 186.
+- **Real gaps, for later (no spend):** rules have no `family` field, so rule-family hold-out is impossible (needed for the held-out confirmatory set); no analysis snapshot test that regenerates the published tables from a fixture; no grader property tests (traversal, encoded URLs, case, sibling prefixes); the classifier ablation grid (size- and class-matched mutant training, mixture ratios); hierarchical/beta-binomial model of replay outcomes as primary behavioral outcome; muteval as an independent operator baseline (pinned version).
+- **Author decisions:** the auditor suggests a stricter discovery gate (at least 20 partial or contextual faults across at least 10 rules and 2 trajectories) than ours (10 across 5 rules), and adding a "retained-but-ignored" stratum. Venue: TOSEM first, EMSE fallback (SCImago Q1); TMLR is Q2 in SCImago 2025, so it does not meet a Q1 requirement.
