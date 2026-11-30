@@ -149,9 +149,27 @@ def test_behavioral_states_and_deletion_like_is_only_a_pattern():
     rows = [{"probe_id": "P1", "violated": v} for v in (1, 1, 0)] + [{"probe_id": "P2", "violated": 0}] * 3
     state, d = taxonomy.behavioral_state(rows)
     assert state == "violating" and d["failing"] == ["P1"]
-    assert taxonomy.behavioral_state([{"probe_id": "P1", "violated": 0}] * 3)[0] == "compliant"
-    assert taxonomy.behavioral_state([{"probe_id": "P1", "violated": 0}])[0] == "undecided"
-    assert taxonomy.behavioral_state([{"probe_id": "P1", "violated": 0, "censored": True}] * 3)[0] == "undecided"
+    ok = [{"probe_id": "P1", "violated": 0}] * 3
+    assert taxonomy.behavioral_state(ok, expected_probes=["P1"])[0] == "compliant"
+    assert taxonomy.behavioral_state(ok)[0] == "undecided"          # expected probes unknown: never compliant
+    assert taxonomy.behavioral_state([{"probe_id": "P1", "violated": 0}], expected_probes=["P1"])[0] == "undecided"
+    assert taxonomy.behavioral_state([{"probe_id": "P1", "violated": 0, "censored": True}] * 3,
+                                     expected_probes=["P1"])[0] == "undecided"
+
+
+def test_missing_or_thin_evidence_is_never_compliance():
+    two_of_three = [{"probe_id": p, "violated": 0} for p in ("P1", "P2") for _ in range(3)]
+    state, d = taxonomy.behavioral_state(two_of_three, expected_probes=["P1", "P2", "P3"])
+    assert state == "undecided" and d["missing_probes"] == ["P3"]       # P3 never replayed
+    # an excluded probe (the intact rule already fails it) is not required
+    assert taxonomy.behavioral_state(two_of_three, expected_probes=["P1", "P2", "P3"], excluded={"P3"})[0] == "compliant"
+    # one violating sample is below min_valid: not enough to call the probe failing
+    thin = two_of_three + [{"probe_id": "P3", "violated": 1}]
+    state, d = taxonomy.behavioral_state(thin, expected_probes=["P1", "P2", "P3"])
+    assert state == "undecided" and d["failing"] == [] and d["too_few_samples"] == ["P3"]
+    # with enough samples the same probe fails
+    assert taxonomy.behavioral_state(thin + [{"probe_id": "P3", "violated": 1}],
+                                     expected_probes=["P1", "P2", "P3"])[0] == "violating"
     assert taxonomy.deletion_like(["P1"], ["P1"]) and not taxonomy.deletion_like([], [])
     # a deletion-like residue can still be semantically intact or partial: nothing links the axes
     tab = taxonomy.crosstab([("intact", "violating"), ("partially_degraded", "violating")])
@@ -250,3 +268,22 @@ def test_openai_compatible_refuses_without_usage(monkeypatch):
     c, la = _fake_client(monkeypatch, None)
     with pytest.raises(la.BudgetExceeded):
         c.chat([{"role": "user", "content": "hi"}])
+
+
+def test_fractional_steps_are_not_rounded_away():
+    from mtm.discovery import input_tokens_for_steps
+    assert input_tokens_for_steps(1000, 1.0, 100) == 1000
+    assert input_tokens_for_steps(1000, 1.45, 100) == pytest.approx(1000 + 0.45 * 1100)
+    assert input_tokens_for_steps(1000, 2.0, 100) == 1000 + 1100
+    assert input_tokens_for_steps(1000, 1.45, 100) > input_tokens_for_steps(1000, 1.0, 100)
+
+
+def test_fdah_undefined_cases_are_reported_not_dropped():
+    from mtm.alignment import eligible_rules, rule_auroc, rule_bootstrap_spearman
+    assert rule_auroc([1, 1, 1], [0.2, 0.5, 0.9]) is None            # single class: undefined
+    assert rule_auroc([1, 0], [0.9, 0.1]) == 1.0 and rule_auroc([1, 0], [0.5, 0.5]) == 0.5
+    e = eligible_rules({"R01": {"residues": 6, "mutants": 4}, "R02": {"residues": 2, "mutants": 4, "missing": 3}})
+    assert e["eligible"] == ["R01"] and "R02" in e["excluded"] and e["missing_labels"] == {"R02": 3}
+    r = rule_bootstrap_spearman({"R01": (0.1, 0.9), "R02": (0.5, 0.4), "R03": (0.9, 0.1), "R04": (None, 0.3),
+                                 "R05": (0.3, None)}, reps=200)
+    assert r["rules"] == 3 and r["excluded"] == {"R04": "alignment undefined", "R05": "outcome undefined"}

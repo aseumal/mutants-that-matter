@@ -45,7 +45,7 @@ Local-only data (`runs/`, `archive/`) is gitignored. Switching branches does not
 ## Open choices for Anthony
 
 - [ ] Paper corrections: add `\todo{}` markers at the 7 spots below so you write the wording yourself (recommended), or make minimal edits to those sentences only?
-- [ ] Should FDAH (`docs/discovery_v2/FDAH.md`, section 6) replace H4 in `PREREGISTRATION_DRAFT.md`?
+- [x] FDAH replaces H4 in `PREREGISTRATION_DRAFT.md` (approved in principle 2026-11-30): secondary and explanatory, H1 unchanged, one primary FDAH outcome (behavioral fidelity), measurement rules in `FDAH.md` 4b.
 - [ ] Which open-weight model? Candidate Qwen3.6-27B: verify the provider slug is served and the weights are published, then enter prices in its configs.
 - [ ] Merge order for PR #2 (see the table above).
 
@@ -64,7 +64,7 @@ Still open, and only Anthony can do them: the framework check, the RQ1 label tab
 ## Human tasks (unchanged priority)
 
 1. **In progress:** 120 residues by the main annotator, and 40 by the author as second annotator (see "Labeling" above). No AI sees the answers on real rows.
-2. Review the 12 feasibility spans (`docs/review/feasibility_spans_REVIEW.csv`). **These block the Appendix E run.**
+2. Review the 12 feasibility spans (`docs/review/feasibility_spans_REVIEW.csv`). **The whole `docs/review/HUMAN_REVIEW_CHECKLIST.md` (spans, paraphrases, all 60 grader cases, 30 raw traces, cap) blocks the Appendix E run, not the spans alone** (resolved 2026-11-30).
 3. **Arranged:** the author is the second annotator on 40 of 120 rows (33%). Kappa and adjudication use `mtm label-agreement`.
 4. Adjudicate the 11 grader disagreements (`docs/review/grader_challenges.yaml`) and check the paraphrases.
 5. Archive `runs/pilot-haiku-v3` with a DOI.

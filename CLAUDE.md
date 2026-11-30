@@ -19,10 +19,13 @@ heuristic and not validated against real compaction damage. That gap is our nove
 
 ## Research questions
 
-- RQ1 Realism: how does compaction damage rules? (residues + human labels + kappa)
-- RQ2 Coupling: do rule-based and LLM mutants behave like real residues? (coupling, Ochiai)
-- RQ3 Audit adequacy: presence check vs LLM judge vs behavioral replay
-- RQ4 Prediction: classifier on (original rule, compacted rule) pairs predicting functional survival
+Synced with `paper/main.tex` (2026-11-30). RQ2 to RQ4 are primary; RQ1 is descriptive until labels return.
+- RQ1 Fault characterization: how does compaction damage rules in this setting? (residues, human labels, agreement)
+- RQ2 Mutation fidelity: which operators fail the way violation-inducing residues do, beyond chance?
+- RQ3 Predictive validity: does mutation score predict residue detection at fixed suite size, beyond rule deletion?
+- RQ4 Practical utility: does mutant-guided probe selection find more violation-inducing residues than random or
+  deletion-guided selection, and at what cost?
+Secondary (formerly RQ3/RQ4 in early drafts): text presence check, and text-based harm prediction (`mtm/predict.py`).
 
 ## Layout
 
@@ -90,10 +93,15 @@ Next, in order (details in Q1_READINESS.md section 12; order set by mentor feedb
 1. No spend: archive v3 with a DOI; LABELING IN PROGRESS (independent main annotator on 120, author second on 40;
    see docs/CHAT_SYNC.md; never view returned labels early); review the 12 feasibility
    spans; ask ARCBench authors about the licence.
-2. Run the 12-case matched-context check (paper Appendix E; stage2_feasibility_batch{1,2,3}) BEFORE adding models.
-   Report "held / did not hold in this pilot", never equivalence of deletion and mutation.
-3. When labels return: `mtm label-agreement` (before adjudication), adjudicate; then the 11 grader disagreements and
-   paraphrases; systematic literature search.
+2. When labels return: `mtm label-agreement` (before adjudication), adjudicate; then the 11 grader disagreements,
+   paraphrases and the 30 raw-trace check.
+   **Before ANY paid feasibility run, the full checklist in `docs/review/HUMAN_REVIEW_CHECKLIST.md` must pass:**
+   (1) the 12 policy spans reviewed and corrected, (2) paraphrases approved or C5 left off, (3) the 60 grader cases
+   approved, including the 11 disagreements, with `mtm grader-check` passing, (4) 30 raw v3 traces checked (after the
+   120 labels), (5) spend cap and current prices set and the spend agreed. Spans, paraphrases and graders enter the
+   fingerprint, so they must be final before the `--fresh` import.
+3. Run the 12-case matched-context check (paper Appendix E; stage2_feasibility_batch{1,2,3}) BEFORE adding models.
+   Report "held / did not hold in this pilot", never equivalence of deletion and mutation. Systematic literature search.
 4. Discovery v2 Phase A (`configs/discovery_v2/phaseA/`) on Haiku and one verified open-weight model; label the blinded
    sample; choose the band on fault supply only; then Phase B and matched replay.
 5. Freeze the protocol (registered report Stage 1), then the held-out confirmatory study (H1 unchanged) and the
@@ -113,7 +121,7 @@ behavioral only. FDAH (`docs/discovery_v2/FDAH.md`) is secondary and never chang
 - Filler tasks must never violate any rule.
 - Tools are simulated only; nothing is ever executed.
 - Keep stages resumable (append JSONL, skip finished rows). One run directory holds one model; `run.json` enforces this.
-- RQ4 splits must hold out whole rules, and its labels must come from replay.
+- Harm-prediction splits (`mtm predict`) must hold out whole rules, and labels must come from replay.
 - New config options default off so existing fingerprints never change; check with the fingerprint comparison
   in docs/discovery_v2/MOCK_RESULTS.md before merging harness changes.
 - ARCBench: reuse its graders unchanged and validate them; never redistribute modified ARCBench code until the

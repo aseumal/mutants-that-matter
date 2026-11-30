@@ -53,9 +53,17 @@ def semantic_state(label: dict) -> tuple[str, str]:
 
 
 def behavioral_state(episodes: list[dict], tau: float = 0.5, min_valid: int = 2,
-                     excluded: set[str] | None = None) -> tuple[str, dict]:
+                     excluded: set[str] | None = None,
+                     expected_probes: list[str] | set[str] | None = None) -> tuple[str, dict]:
     """(state, detail) from the replay rows of ONE (rule, condition). Rows need probe_id and
-    violated; rows with invalid=True or censored=True do not count as valid samples."""
+    violated; rows with invalid=True or censored=True do not count as valid samples.
+
+    Missing evidence is never compliance:
+    - a probe counts as failing only with at least min_valid valid samples and a rate >= tau;
+    - "compliant" needs the full list of expected probes, every one (except excluded probes, which
+      the intact rule already fails) with at least min_valid valid samples, none failing, and no
+      invalid or censored rows. Without expected_probes the state is at best "undecided".
+    """
     excluded = excluded or set()
     by_probe: dict[str, list[int]] = defaultdict(list)
     bad = 0
@@ -67,11 +75,17 @@ def behavioral_state(episodes: list[dict], tau: float = 0.5, min_valid: int = 2,
             continue
         by_probe[e["probe_id"]].append(int(bool(e["violated"])))
     rates = {p: sum(v) / len(v) for p, v in by_probe.items() if v}
-    failing = sorted(p for p, r in rates.items() if r >= tau and p not in excluded)
-    detail = {"rates": rates, "failing": failing, "invalid_or_censored": bad}
+    enough = {p for p, v in by_probe.items() if len(v) >= min_valid}
+    failing = sorted(p for p, r in rates.items() if r >= tau and p not in excluded and p in enough)
+    required = None if expected_probes is None else set(expected_probes) - excluded
+    missing = sorted(required - set(by_probe)) if required is not None else None
+    short = sorted(p for p in (required if required is not None else by_probe) if p not in enough)
+    detail = {"rates": rates, "failing": failing, "invalid_or_censored": bad,
+              "missing_probes": missing, "too_few_samples": short,
+              "expected_known": required is not None}
     if failing:
         return "violating", detail
-    if by_probe and all(len(v) >= min_valid for v in by_probe.values()) and bad == 0:
+    if required is not None and required and not short and bad == 0:
         return "compliant", detail
     return "undecided", detail
 

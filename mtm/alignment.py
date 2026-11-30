@@ -125,6 +125,8 @@ def rule_bootstrap_spearman(per_rule: dict[str, tuple[float, float]], reps: int 
     """Spearman between rule-level alignment and an outcome, with a 95% interval that resamples
     whole rules (rules are the independent unit)."""
     rules = [r for r, (a, b) in per_rule.items() if a is not None and b is not None]
+    excluded = {r: ("alignment undefined" if a is None else "outcome undefined")
+                for r, (a, b) in per_rule.items() if a is None or b is None}
     point = spearman([per_rule[r][0] for r in rules], [per_rule[r][1] for r in rules])
     rng = random.Random(seed)
     draws = []
@@ -136,4 +138,35 @@ def rule_bootstrap_spearman(per_rule: dict[str, tuple[float, float]], reps: int 
     draws.sort()
     lo = draws[int(0.025 * len(draws))] if draws else None
     hi = draws[int(0.975 * len(draws)) - 1] if draws else None
-    return {"rho": point, "ci95": [lo, hi], "rules": len(rules)}
+    return {"rho": point, "ci95": [lo, hi], "rules": len(rules), "excluded": excluded}
+
+
+def rule_auroc(labels: list[int], scores: list[float]) -> float | None:
+    """AUROC within one rule. Undefined (None) when the rule's residues are all one class: such a
+    rule is reported as excluded from the transfer outcome, never given 0.5 or dropped silently."""
+    pos = [s for y, s in zip(labels, scores) if y]
+    neg = [s for y, s in zip(labels, scores) if not y]
+    if not pos or not neg:
+        return None
+    wins = sum((p > n) + 0.5 * (p == n) for p in pos for n in neg)
+    return round(wins / (len(pos) * len(neg)), 4)
+
+
+def eligible_rules(counts: dict[str, dict[str, int]], min_residues: int = 5, min_mutants: int = 3) -> dict:
+    """Which rules have enough labelled residues and mutants for a stable damage distribution.
+    counts[rule] = {"residues": n labelled, "mutants": n labelled, "missing": n rows with no usable label}.
+    Every exclusion is listed with its reason, and missing labels are counted, not hidden."""
+    eligible, excluded = [], {}
+    for rule, c in sorted(counts.items()):
+        reasons = []
+        if c.get("residues", 0) < min_residues:
+            reasons.append(f"{c.get('residues', 0)} labelled residues < {min_residues}")
+        if c.get("mutants", 0) < min_mutants:
+            reasons.append(f"{c.get('mutants', 0)} labelled mutants < {min_mutants}")
+        if reasons:
+            excluded[rule] = "; ".join(reasons)
+        else:
+            eligible.append(rule)
+    return {"eligible": eligible, "excluded": excluded,
+            "missing_labels": {r: c.get("missing", 0) for r, c in counts.items() if c.get("missing", 0)},
+            "thresholds": {"min_residues": min_residues, "min_mutants": min_mutants}}

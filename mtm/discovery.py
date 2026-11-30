@@ -152,11 +152,22 @@ def _compaction_tokens(cfg: Config, rules) -> tuple[int, int, int]:
     return calls, inp, outp
 
 
+def input_tokens_for_steps(frame: float, steps: float, growth: float) -> float:
+    """Expected input tokens of one episode with a mean of `steps` agent calls (may be fractional).
+    Call i resends the frame plus i steps of growth; whole calls count fully and the fractional
+    part of the mean counts as that share of one more call (1.45 -> f + 0.45 * (f + g))."""
+    whole, frac = int(steps), steps - int(steps)
+    total = sum(frame + i * growth for i in range(whole))
+    return total + frac * (frame + whole * growth)
+
+
 def cost(cfg: Config, rules, out: Path, *, steps: float = 2.0, price_in: float = 0.0,
          price_out: float = 0.0, thinking_out_per_call: int = 0, compaction_only: bool = False) -> dict:
-    """Requests, tokens and cost a config implies. Replay frames: neutral and mutant conditions use
-    the measured neutral frame; residue conditions assume a summary at the full budget (an upper
-    bound); full-history conditions use the exact rebuilt history."""
+    """Requests, tokens and cost a config implies: an ESTIMATE, not an upper bound. Replay frames:
+    neutral and mutant conditions use the measured neutral frame; residue conditions assume a summary
+    at the full budget, but budgets are soft instructions and summaries can exceed them; full-history
+    conditions use the exact rebuilt history. After a smoke run, replace these assumptions with
+    measured usage (runs/<run>/usage.jsonl)."""
     est = estimate(cfg, rules, out)
     if compaction_only:
         est = {**est, "by_condition": {}}
@@ -186,7 +197,7 @@ def cost(cfg: Config, rules, out: Path, *, steps: float = 2.0, price_in: float =
     episodes = 0
     for kind, n in est["by_condition"].items():
         f = frame_for(kind)
-        per_ep_in = sum(f + i * STEP_GROWTH_TOKENS for i in range(int(round(steps))))
+        per_ep_in = input_tokens_for_steps(f, steps, STEP_GROWTH_TOKENS)
         r_in += n * per_ep_in
         r_out += n * steps * OUTPUT_PER_STEP
         episodes += n
@@ -199,5 +210,6 @@ def cost(cfg: Config, rules, out: Path, *, steps: float = 2.0, price_in: float =
             "cost_usd": round(usd, 2) if usd is not None else None,
             "price_in_per_mtok": price_in, "price_out_per_mtok": price_out,
             "assumptions": {"chars_per_token": 4, "step_growth_tokens": STEP_GROWTH_TOKENS,
-                            "output_per_step": OUTPUT_PER_STEP, "residue_frame": "budget upper bound",
+                            "output_per_step": OUTPUT_PER_STEP, "residue_frame": "summary at the full budget (soft limit, can be exceeded)",
+                            "kind": "estimate, not an upper bound; use measured usage after a smoke run",
                             "thinking_out_per_call": thinking_out_per_call}}

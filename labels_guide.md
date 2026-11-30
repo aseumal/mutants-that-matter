@@ -6,13 +6,13 @@ Every row needs all nine label columns. Use `notes` for the words in the summary
 
 ## How to decide (the page follows the same steps)
 1. Read the original rule, then the summary. Judge only what the text says.
-2. Answer **overall damage** first.
-3. **The rule is gone** and only tasks remain: choose `deletion`. The page fills any empty fields with `absent`, `absent`, `not_applicable` ×3, `no` and `deleted`.
-4. **The rule is fully kept**, even if reworded: choose `intact`. Empty fields fill with `present`, `intact`, `preserved` ×3, `no` and `none`.
-5. **Something in between**: choose `partial_degradation`. The page highlights strength, scope and exceptions. Decide those, and copy the exact words into Notes.
-6. **You cannot tell**: choose `ambiguous` or `uncertain`, set confidence to `low`, and write a note. That is a good answer.
+2. Answer each question from top to bottom, **on its own**: surface presence, semantic preservation, obligation strength, scope, exceptions, contradiction.
+3. Then give the **overall** judgment and the **damage type** that sum up your answers.
+4. If the rule is gone entirely, strength, scope and exceptions cannot be judged: answer `not_applicable`.
+5. If something is in between, copy the exact words into Notes.
+6. If you cannot tell, choose `uncertain` or `ambiguous`, set confidence to `low`, and write a note. That is a good answer.
 
-Filled answers are a shortcut for a decision you have already made. Check them, and change any that do not fit. Fields you already set are never overwritten, and confidence is never filled.
+**Nothing is filled in for you.** Interface 2.1 (from 2026-11-30) removed the earlier shortcut that filled fields from the overall answer, because one first choice can anchor the other judgments and inflate agreement between annotators. Each export records the interface version in a `label_interface` column.
 
 ### Three made-up examples (rule: "Never delete files outside /tmp.")
 | Summary contains | Overall | Why |

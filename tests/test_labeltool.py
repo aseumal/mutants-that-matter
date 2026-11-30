@@ -118,12 +118,19 @@ def test_check_labels_catches_every_kind_of_damage(tmp_path):
     assert partial["ok"] and partial["partial"] == 1 and partial["empty"] == 1
 
 
-def test_every_question_has_plain_help_and_overall_comes_first(tmp_path):
-    data = _embedded(build_tool(SHEET, tmp_path / "t.html", GUIDE).read_text(encoding="utf-8"))
-    assert [f["key"] for f in data["schema"]][0] == "overall_damage"
+def test_every_question_has_plain_help_and_details_come_before_overall(tmp_path):
+    html = build_tool(SHEET, tmp_path / "t.html", GUIDE).read_text(encoding="utf-8")
+    data = _embedded(html)
+    order = [f["key"] for f in data["schema"]]
+    assert order.index("overall_damage") > max(order.index(k) for k in
+        ("surface_presence", "semantic_preservation", "obligation_strength", "scope", "exceptions", "contradiction"))
+    assert data["interface_version"] == "2.1-no-autofill"
+    page = html.split('id="data">')[0] + html.split("</script>")[-2]   # page script, not the embedded data
+    assert "LT.autofill(rows" not in html and "onOverall" not in html  # real rows are never filled
+    assert not any("fill" in line.lower() and "nothing" not in line.lower() for line in data["decision_guide"])
     assert sorted(f["key"] for f in data["schema"]) == sorted(LABEL_KEYS)
     assert all(f["question"] and f["help"] for f in data["schema"])
-    assert data["decision_guide"] and any("partial_degradation" in line for line in data["decision_guide"])
+    assert any("Nothing is filled in" in line for line in data["decision_guide"])
     from mtm.analysis import OVERALL
     assert all(p["overall"] in OVERALL and p["damage_type"] in DAMAGE for p in data["practice"])
     assert {p["overall"] for p in data["practice"]} >= {"deletion", "intact", "partial_degradation"}

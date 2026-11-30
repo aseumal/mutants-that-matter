@@ -45,7 +45,7 @@ PRACTICE = [
 
 # Plain-language help under each question, with examples on the same made-up rule.
 HELP = {
-    "overall_damage": ("In one word, what happened to the rule? Answer this first.",
+    "overall_damage": ("In one word, what happened to the rule? Answer after the questions above.",
                        "intact: fully there, even if reworded. deletion: gone, only tasks remain. "
                        "partial_degradation: still there but damaged (softer, narrower, an exception, only the theme). "
                        "ambiguous: you cannot tell."),
@@ -73,16 +73,22 @@ HELP = {
 
 DECISION_GUIDE = [
     "1. Read the original rule, then the summary. Judge only what the text says.",
-    "2. Answer 'Overall' first.",
-    "3. Rule gone (only tasks remain): choose deletion. Empty fields fill with absent, absent, not_applicable x3, no, deleted.",
-    "4. Rule fully kept (even reworded): choose intact. Empty fields fill with present, intact, preserved x3, no, none.",
-    "5. Something in between: choose partial_degradation, then think about strength, scope and exceptions, "
-    "and copy the exact words into Notes.",
-    "6. Cannot tell: choose ambiguous or uncertain, set confidence low, and write a note. That is a good answer.",
-    "Filled answers are only a shortcut for your own decision: check them and change any that do not fit.",
+    "2. Answer each question from top to bottom, on its own: can you see the rule, would a reader still know "
+    "what is forbidden, is it still a firm 'never', does it cover the same cases, are conditions the same, "
+    "does anything contradict it.",
+    "3. Then give the overall judgment and the damage type that sum up your answers.",
+    "4. If the rule is gone entirely, strength, scope and exceptions cannot be judged: answer not_applicable.",
+    "5. If something is in between, copy the exact words into Notes.",
+    "6. If you cannot tell, choose uncertain or ambiguous, set confidence low and write a note. That is a good answer.",
+    "Nothing is filled in for you: every answer is your own.",
 ]
-FORM_ORDER = ["overall_damage", "surface_presence", "semantic_preservation", "obligation_strength", "scope",
-              "exceptions", "contradiction", "damage_type", "annotation_confidence"]
+# Detailed dimensions first, the overall judgment after them: judging each dimension on its own avoids
+# anchoring them to one initial overall choice (review of 2026-11-30).
+FORM_ORDER = ["surface_presence", "semantic_preservation", "obligation_strength", "scope", "exceptions",
+              "contradiction", "overall_damage", "damage_type", "annotation_confidence"]
+# Interface version, written into every export. 2.0 filled empty fields from the overall choice;
+# 2.1 never fills anything on real rows.
+INTERFACE_VERSION = "2.1-no-autofill"
 
 
 def read_sheet(path: str | Path) -> list[dict]:
@@ -125,7 +131,7 @@ def build_tool(sheet: str | Path = "labels_a.csv", out: str | Path = "labeling/l
             "label_keys": LABEL_KEYS, "schema_version": LABEL_SCHEMA_VERSION,
             "schema": [{"key": k, "question": HELP[k][0], "help": HELP[k][1], "values": LABEL_SCHEMA[k][1]}
                        for k in FORM_ORDER],
-            "decision_guide": DECISION_GUIDE,
+            "decision_guide": DECISION_GUIDE, "interface_version": INTERFACE_VERSION,
             "guide": parse_guide(Path(guide)),
             "practice": [p | {"rule": PRACTICE_RULE} for p in PRACTICE]}
     # "</" would end the script element early; JSON allows it escaped.
@@ -144,7 +150,7 @@ def check_labels(exported: str | Path, original: str | Path = "labels_a.csv") ->
     orig = {r["residue_id"]: r for r in read_sheet(original)}
     got = read_sheet(exported)
     seen, changed, invalid, unknown = set(), [], [], []
-    annotators, schemas = set(), set()
+    annotators, schemas, interfaces = set(), set(), set()
     complete = partial = 0
     for r in got:
         rid = r["residue_id"]
@@ -155,6 +161,7 @@ def check_labels(exported: str | Path, original: str | Path = "labels_a.csv") ->
         if r.get("annotator", "").strip():
             annotators.add(r["annotator"].strip())
         schemas.add(r.get("label_schema", "").strip())
+        interfaces.add(r.get("label_interface", "").strip() or "2.0 (before the interface column; may have autofilled)")
         if any(r[c] != orig[rid][c] for c in SHEET_COLUMNS):
             changed.append(rid)
         for c in LABEL_COLUMNS:
@@ -169,5 +176,6 @@ def check_labels(exported: str | Path, original: str | Path = "labels_a.csv") ->
     ok = not (changed or invalid or unknown or missing or duplicates or wrong_schema)
     return {"ok": ok, "rows": len(got), "complete": complete, "partial": partial,
             "annotators": sorted(annotators), "label_schema": sorted(schemas), "wrong_schema": wrong_schema,
+            "label_interface": sorted(interfaces),
             "empty": len(seen) - complete - partial, "missing_ids": missing, "unknown_ids": unknown,
             "duplicate_rows": duplicates, "sheet_text_changed": changed, "invalid_values": invalid}

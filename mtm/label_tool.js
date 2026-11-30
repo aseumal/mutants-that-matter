@@ -112,8 +112,8 @@ LT.mergeImport = function (base, imported) {
   return { rows: out, merged, refused };
 };
 
-// The two common patterns. Choosing one of these overall answers fills the other fields, but only
-// fields that are still EMPTY: the annotator has already decided, and nothing they set is overwritten.
+// The two common patterns. Interface 2.1 never applies them to real rows (filling from one overall
+// choice can anchor the other judgments and inflate agreement); kept, tested, for reference only.
 LT.PATTERNS = {
   deletion: { surface_presence: "absent", semantic_preservation: "absent", obligation_strength: "not_applicable",
               scope: "not_applicable", exceptions: "not_applicable", contradiction: "no", damage_type: "deleted" },

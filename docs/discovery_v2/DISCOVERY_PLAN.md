@@ -57,6 +57,10 @@ Budgets sit inside each config (one run per cell and model), so all 9 budgets sh
 | D | 6 | long | structured | 12 discovery rules |
 | E (centre) | 3 | long | generic | 12 discovery rules (4 sessions) |
 
+**Aliasing and rule-composition confounding.** With I = ABC, each main effect is aliased with the two-way interaction of the other two factors (k with history × prompt, and so on), so a "k effect" may be an interaction. The cells also differ in which rules they contain: A and C use 6 rules, B, D and E use 12. A difference between cells can therefore come from rule composition rather than the factors. Two analyses guard against this:
+- **Six-common-rules comparison.** R01, R05, R11, R15, R21 and R28 appear in every cell. Cell-to-cell differences are reported first on these six rules only, separately per cell, with per-rule counts. The 12-rule results in B, D and E are reported separately and never pooled with A and C.
+- **Language.** Phase A results are descriptive and used only to choose the transition band. No factor effect is claimed from the fraction; a factor that matters for the confirmatory study is tested there in a full, unaliased contrast.
+
 Short-history cells at large budgets compress almost nothing. They are kept on purpose as built-in no-compression controls (severity band "none").
 
 ## 4. Phases
@@ -105,7 +109,7 @@ Long-history cells cost most because the full-history baseline replays about 22k
 
 **At Haiku prices, money is not the constraint.** Human labelling time, span review and annotator availability are. The design is fractional to keep the labelling load to about 180 summaries per annotator, not to save API spend. Set `spend_cap_usd` to about 1.5 times `mtm cost` for each config (the generator already does this for Haiku Phase A).
 
-**Assumptions (printed by `mtm cost`):** chars/4 token estimate; residue frames sized at the full budget (an upper bound); 120 tokens of context growth and 60 output tokens per agent step. Replace them with measured `usage.jsonl` after the first paid smoke run.
+**Assumptions (printed by `mtm cost`):** chars/4 token estimate; residue frames sized at the full budget (an estimate: budgets are soft instructions and summaries can exceed them); 120 tokens of context growth and 60 output tokens per agent step. Replace them with measured `usage.jsonl` after the first paid smoke run.
 
 ## 6. Commands
 

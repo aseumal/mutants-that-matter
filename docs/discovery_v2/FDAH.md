@@ -40,6 +40,15 @@ Both distributions come from the **same blinded annotation** (label schema v2). 
 
 **Manipulation check (stronger than correlation).** For (b), build training sets from the same mutant pool, mixed in fixed proportions so their alignment with a development residue distribution varies (for example 0%, 25%, 50%, 75% and 100% deletion-like annotated items), at equal size. Then test whether held-out transfer tracks alignment. This separates alignment from mutant quantity and operator identity.
 
+## 4b. Measurement rules (added 2026-11-30, after review)
+
+- **One primary FDAH outcome, fixed now:** (a) behavioral fidelity. Predictive transfer (b) and incremental utility (c) are secondary FDAH outcomes. They are reported in full, Holm-adjusted among themselves, and never promoted after the fact.
+- **Single-class rules:** a rule whose residues all induce violations, or none do, has an undefined per-rule AUROC (`alignment.rule_auroc` returns None). It is listed as excluded from (b), with the reason, and never set to 0.5 or dropped silently.
+- **Sparse distributions:** a rule enters the FDAH analysis only with at least 5 labelled residues and 3 labelled mutants (`alignment.eligible_rules`). Every excluded rule and its reason is reported, and each rule's n is shown next to its divergence.
+- **Missing labels:** rows without a usable semantic label are counted per rule and reported. A sensitivity analysis treats them as `ambiguous`.
+- **Shared trajectories:** residues from the same compaction trajectory are dependent. Intervals resample whole rules, which carries the trajectories nested in them; a two-stage bootstrap (rules, then trajectories within rule) is a planned sensitivity check.
+- **Alignment versus operator identity:** a raw correlation across rules cannot separate alignment from which operators a rule happens to get. The fixed-proportion manipulation holds the operator set constant and varies only the mixture, and is the controlled test of the transfer part.
+
 ## 5. Threats
 
 - **Shared measurement.** One annotation produces both distributions. Blinding and mixing reduce, but do not remove, shared annotator bias, so report kappa separately for mutants and residues.

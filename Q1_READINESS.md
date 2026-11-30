@@ -193,7 +193,7 @@ Full report: `docs/discovery_v2/ARCBENCH_FEASIBILITY.md`.
 
 ## 11. Prioritized blockers with estimated costs
 
-API figures use Claude Haiku 5.5 list prices ($0.10 / $0.50 per million input / output tokens) and the repo's offline estimator, which assumes 1.45 agent calls per episode (the v3 average). Open-weight costs depend on the provider and are not assumed. Offline projections for runs without residues are upper bounds; `mtm plan` is exact once residues exist.
+API figures use Claude Haiku 5.5 list prices ($0.10 / $0.50 per million input / output tokens) and the repo's offline estimator, which assumes 1.45 agent calls per episode (the v3 average). Open-weight costs depend on the provider and are not assumed. Offline projections are **estimates, not upper bounds**: summary budgets are soft instructions that can be exceeded. Figures below were recomputed on 2026-11-30 after fixing the estimator, which had rounded 1.45 agent calls per episode down to one when counting input tokens (replay figures rose about 30%; compaction-only figures are unchanged). `mtm plan` is exact once residues exist; replace the token assumptions with measured `usage.jsonl` after the first smoke run.
 
 | Priority | Blocker | Who | Human effort (estimate) | API cost (Haiku list price) |
 | --- | --- | --- | --- | --- |
@@ -205,8 +205,8 @@ API figures use Claude Haiku 5.5 list prices ($0.10 / $0.50 per million input / 
 | P1 | Systematic literature search | Author | 2 to 4 days | none |
 | P1 | Discovery v2 Phase A (2 models) | Author | about 180 summary labels per annotator (3 to 4.5 hours) | **$0.64** Haiku part; open-weight at provider price (5.19M input tokens) |
 | P1 | ARCBench licence request; adjudicate 8 grader probes | Author plus reviewer | 1 to 2 hours | none |
-| P2 | Discovery v2 Phase B (3-budget band, all 5 cells) | Author | 1 hour of checks | **$3.82** Haiku part |
-| P2 | Existing Stage 2 configs, offline upper bounds: feasibility batches 1 to 3; discovery k1, k3, k6; matched | | | **$0.08 / $0.31 / $0.53**; **$0.35 / $0.31 / $0.30**; **$1.68** |
+| P2 | Discovery v2 Phase B (3-budget band, all 5 cells) | Author | 1 hour of checks | **about $5.6** Haiku part ($1.11 per cell, corrected estimator) |
+| P2 | Existing Stage 2 configs, offline estimates: feasibility batches 1 to 3; discovery k1, k3, k6; matched | | | **$0.10 / $0.41 / $0.68**; **$0.44 / $0.40 / $0.39**; **$2.17** |
 | P3 | Held-out rules and probes (10 to 15 candidates per rule by the author; at least 5 reference probes per rule by a second person) | Author plus second person | **largest human cost** (for example 40 rules: about 600 candidate and 200 reference probes) | small at Haiku price; size from the power re-estimate |
 | P3 | ARCBench replication (one model; add per-model) | Author | extra probes for 17 cases | single-digit dollars likely (`smoke --live` first) |
 
@@ -219,8 +219,9 @@ API figures use Claude Haiku 5.5 list prices ($0.10 / $0.50 per million input / 
    - review the 12 feasibility spans (`docs/review/feasibility_spans_REVIEW.csv`, checklist in `docs/review/HUMAN_REVIEW_CHECKLIST.md`);
    - send the ARCBench licence request and grader notes.
 2. **Next: the 12-case matched-context check (Appendix E), before any new model.**
+   - **Prerequisite: the full `docs/review/HUMAN_REVIEW_CHECKLIST.md` passes first** (spans, paraphrases or C5 off, all 60 grader cases approved with `mtm grader-check` passing, 30 raw traces checked after labeling, cap and prices set). The span review alone is not enough.
    - Run `configs/stage2_feasibility_batch{1,2,3}.yaml` after one `--fresh` import.
-   - Offline upper bound at Haiku list prices: $0.08, $0.31 and $0.53. Use `mtm plan` for exact counts once imported, and set `spend_cap_usd` from `mtm cost`.
+   - Offline estimate at Haiku list prices: $0.10, $0.41 and $0.68 (not upper bounds). Use `mtm plan` for exact counts once imported, and set `spend_cap_usd` from `mtm cost`.
    - Report the outcome as holding, or not holding, in this pilot.
 3. **Then:**
    - second annotator and kappa;

@@ -64,7 +64,11 @@ def agreement(main_csv: str | Path, second_csv: str | Path) -> dict:
            "label_schema": sorted(schemas), "schema_ok": schemas <= {LABEL_SCHEMA_VERSION},
            "annotators": {"main": sorted({r.get("annotator", "") for r in main.values()} - {""}),
                           "second": sorted({r.get("annotator", "") for r in second.values()} - {""})},
-           "note": "Intervals resample residues, which cluster within rules, so they are optimistic.",
+           "label_interface": {
+               "main": sorted({r.get("label_interface", "") or "2.0 (may have autofilled)" for r in main.values()}),
+               "second": sorted({r.get("label_interface", "") or "2.0 (may have autofilled)" for r in second.values()})},
+           "note": "Intervals resample residues, which cluster within rules, so they are optimistic. "
+                   "Rows labelled with interface 2.0 may carry fields filled from the overall answer.",
            "dimensions": {}}
     for col in AGREEMENT_COLUMNS:
         pairs = [(main[k][col].strip().lower(), second[k][col].strip().lower()) for k in shared

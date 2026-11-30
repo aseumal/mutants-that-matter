@@ -189,21 +189,7 @@ __TOOL_JS__
   DATA.decision_guide.forEach((line) => {
     const p = document.createElement("p"); p.textContent = line; $("decisionGuide").append(p);
   });
-  const THINK = ["obligation_strength", "scope", "exceptions"];
-  function onOverall(v) {
-    const res = LT.autofill(rows[index], v);
-    rows[index] = res.row;
-    KEYS.forEach((k) => document.querySelectorAll(`input[name="${k}"]`).forEach((i) => { i.checked = i.value === rows[index][k]; }));
-    const partial = v === "partial_degradation" || v === "ambiguous";
-    THINK.forEach((k) => $("fs_" + k).classList.toggle("think", partial));
-    if (res.filled.length)
-      $("fillInfo").textContent = `Filled ${res.filled.length} empty field(s) to match '${v}'. Check them, and change any that do not fit. Then set your confidence.`;
-    else if (partial)
-      $("fillInfo").textContent = "Now decide strength, scope and exceptions (highlighted), and copy the exact words into Notes.";
-    else
-      $("fillInfo").textContent = "";
-    refresh(); save();
-  }
+  // Interface 2.1: nothing is ever filled in on real rows. Each dimension is judged on its own.
   DATA.schema.forEach((f) => {
     const fs = document.createElement("fieldset");
     fs.id = "fs_" + f.key;
@@ -214,10 +200,7 @@ __TOOL_JS__
     const box = document.createElement("div");
     box.className = "opts"; box.id = "f_" + f.key;
     fs.append(lg, hint, box); $("fields").append(fs);
-    radios("f_" + f.key, f.key, f.values, (v) => {
-      if (f.key === "overall_damage") return onOverall(v);
-      rows[index][f.key] = v; refresh(); save();
-    });
+    radios("f_" + f.key, f.key, f.values, (v) => { rows[index][f.key] = v; refresh(); save(); });
   });
   $("annotator").addEventListener("input", save);
   $("f_notes").addEventListener("input", (e) => { rows[index].notes = e.target.value; refresh(false); save(); });
@@ -232,8 +215,6 @@ __TOOL_JS__
     $("f_notes").value = r.notes;
     $("jump").value = index + 1;
     $("fillInfo").textContent = "";
-    const partialRow = r.overall_damage === "partial_degradation" || r.overall_damage === "ambiguous";
-    ["obligation_strength", "scope", "exceptions"].forEach((k) => $("fs_" + k).classList.toggle("think", partialRow));
     refresh();
     window.scrollTo(0, 0);
   }
@@ -276,7 +257,9 @@ __TOOL_JS__
     if (bad.length) { banner("Not exported: invalid values " + bad.join(", ")); return; }
     const who = $("annotator").value.trim();
     if (!who) { banner("Not exported: enter your annotator initials first, so the file can be told apart from a second annotator's."); return; }
-    const csv = LT.toCSV(rows.map((r) => Object.assign({}, r, { annotator: who, label_schema: DATA.schema_version })), FIELDS);
+    const csv = LT.toCSV(rows.map((r) => Object.assign({}, r, { annotator: who, label_schema: DATA.schema_version,
+                                                         label_interface: DATA.interface_version })),
+                         FIELDS.concat(["label_interface"]));
     const d = new Date(), p = (n) => String(n).padStart(2, "0");
     const name = `labels_${who.replace(/[^A-Za-z0-9]+/g, "")}_v${DATA.schema_version}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.csv`;
     const a = document.createElement("a");

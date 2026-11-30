@@ -1,6 +1,6 @@
 # Human review before the feasibility run
 
-Code checks cannot establish meaning. These checks must be done by a person before paid replay. Ideally
+Code checks cannot establish meaning. **All five sections below must pass before any paid feasibility replay**; this list is the single source for that gate. These checks must be done by a person before paid replay. Ideally
 that is someone other than the tool author and other than the residue annotator. If you do them yourself,
 do them **after** finishing the 120 residue labels, because the span sheet shows how the extractor read
 some of those summaries.
