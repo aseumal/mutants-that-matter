@@ -139,3 +139,16 @@ def test_label_summary(mock_run, tmp_path):
     assert result["damage_type"]["deleted"]["residues"] == 1
     assert result["invalid"] == [f"{rows[2]['residue_id']}.damage_type='made_up'"]
     assert kappa_from_files(path, path) == 1.0
+
+
+def test_family_hold_out_never_shares_a_family():
+    ex = _examples(8)
+    family_of = {f"R{r}": f"F{r // 2}" for r in range(8)}      # two rules per family
+    groups = [family_of[e.rule_id] for e in ex]
+    for train, test in rule_folds(groups):
+        train_rules = {ex[i].rule_id for i in train}
+        test_rules = {ex[i].rule_id for i in test}
+        assert not train_rules & test_rules
+        assert not {family_of[r] for r in train_rules} & {family_of[r] for r in test_rules}
+    result = evaluate(ex, ex, fake_encoder, family_of=family_of)
+    assert result["hold_out"] == "family" and result["groups"] == 4 and result["rules"] == 8
