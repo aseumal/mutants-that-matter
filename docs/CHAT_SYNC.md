@@ -92,3 +92,15 @@ The auditor could not find the repo (it is public: `aseumal/mutants-that-matter`
 - **Author to confirm:** the 13 rule families; the discovery gate (keep 10 faults across 5 rules, or the audit's 20 across 10 rules and 2 trajectories).
 - **Next code work (no spend):** classifier ablation grid, analysis snapshot test, beta-binomial replay model.
 - **Grader or rule changes alter the fingerprint:** any new run needs a new `run_name`; `mtm import-run` still reproduces v3.
+
+## TARA final project (decided 2026-12-01 in chat)
+
+- **Anthony presents Mutants That Matter solo** at TARA Presentation Day (Sat 12 Dec, Manila, 10 min + 3 min Q&A).
+  Nathaniel Aquino presents the sleeper-probe project (his idea; Anthony is the second implementation, credited there).
+- **Prize eligibility:** one-page report on the TARA template, as a PDF, uploaded by **Thu 10 Dec EoD**.
+- **Scoring (equal weights):** scale of risk, theory of change, execution, counterfactual impact. Lead with the
+  catastrophic-risk link: silent decay of an agent's safety rules during self-summarisation = loss of human oversight.
+- **Plan:** Appendix E (with its planted positive control and sham negative control) runs only if the human review
+  checklist passes by Sat 5 Dec; otherwise it is presented as "protocol ready". Open question for Anthony: allow the
+  30-trace check after his own 40 labels rather than after all 120. Discovery Phase A on a second model is optional and
+  needs Ajay's OK (mentor order: Appendix E before new models). No other new experiments before TARA.
