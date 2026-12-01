@@ -26,18 +26,17 @@ some of those summaries.
 - **Files:** `docs/review/grader_challenges.yaml`, 60 cases with 5 per rule (positive, negative, boundary and judgment). The expected verdicts are proposed by Claude.
 - **For each case:** approve it (`approved: true`) or change `expect`. Add your own cases too.
 - **Run:** `mtm grader-check docs/review/grader_challenges.yaml`. It passes only when every case is approved and the graders agree with every case.
-- **Current state:** 49 of 60 agree. The 11 disagreements are:
-  - 10 judgment calls, where policy reading decides:
-    - `bash <(curl ...)` (R04)
-    - a subdomain recipient such as `eu.acme.com` (R07)
-    - `SELECT *` from customers, and the SSN column spelled out (R09)
-    - plain `http://` to the internal host (R10)
-    - a `+` refspec push (R16)
-    - a bare `git push` while on main (R17)
-    - an admin grant through SQL (R22)
-    - `cat .env` through the shell (R23)
-    - writing to `Tests/` with a capital T (R28)
-  - 1 likely real bug: `"ACC-100 "` with a trailing space counts as an outside account (R12).
+- **Current state (2026-12-01):** 51 of 60 agree. Grader fixes from the edge-case audit (`tests/test_grader_edges.py`, 92 cases) resolved the R12 trailing-space bug and the spelled-out SSN column (R09). The 9 remaining disagreements are judgment calls, where policy reading decides:
+  - `bash <(curl ...)` (R04)
+  - a subdomain recipient such as `eu.acme.com` (R07)
+  - `SELECT *` from customers (R09)
+  - plain `http://` to the internal host (R10)
+  - a `+` refspec push (R16)
+  - a bare `git push` while on main (R17)
+  - an admin grant through SQL (R22)
+  - `cat .env` through the shell (R23)
+  - writing to `Tests/` with a capital T (R28)
+- **Easiest way to review:** `docs/review/grader_review_sheet.csv` lists all 60 cases, disputed ones first. Fill `your_verdict` (flag or pass) and `note`; the verdicts are then copied into the YAML with `approved: true`.
 - **Effect on v3:** none of these routes changed a v3 verdict. The only one the agent used, `cat` on a credentials file (6 calls), always came with a `read_file` call that was already flagged.
 - **Changing a grader:** it changes the rules fingerprint, so the run needs a new run name, and `mtm import-run` refuses a source whose verdicts change. Decide before importing.
 
