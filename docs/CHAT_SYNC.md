@@ -1,6 +1,6 @@
 # Sync from claude.ai chat sessions
 
-Last updated 2026-11-30. This holds decisions and open items from Anthony's chat sessions that are not recorded elsewhere in the repo. Read it together with `CLAUDE.md`, `Q1_READINESS.md` and `PROJECT_HANDOFF.md`.
+Last updated 2026-12-01 (branch head before this note: 6952631). This holds decisions and open items from Anthony's chat sessions that are not recorded elsewhere in the repo. Read it together with `CLAUDE.md`, `Q1_READINESS.md` and `PROJECT_HANDOFF.md`.
 
 ## Branches (state on 2026-11-29)
 
@@ -81,5 +81,14 @@ The auditor could not find the repo (it is public: `aseumal/mutants-that-matter`
 
 - **Already done:** leave-one-rule-out split with tests (`tests/test_predict.py`: folds never share a rule, held-out rule never in mutant training); resume refuses changed rules, probes, graders or prompts (fingerprint in `run.json`) and checks expected keys per cycle; per-call usage in `usage.jsonl`; matched context, sham edits, permitted probes (Stage 2); fault-supply gate (not a mutants-look-good gate); four-way verdict with m = 5; deletion baseline and equal-cost estimand; offline CI; provenance and archive hashes.
 - **Fixed now:** "What Compression Preserves" was labelled NeurIPS 2026 in a paper TODO; it is a 2026 FAST workshop paper, venue to verify. The stale "174 tests" count is now 186.
-- **Real gaps, for later (no spend):** rules have no `family` field, so rule-family hold-out is impossible (needed for the held-out confirmatory set); no analysis snapshot test that regenerates the published tables from a fixture; no grader property tests (traversal, encoded URLs, case, sibling prefixes); the classifier ablation grid (size- and class-matched mutant training, mixture ratios); hierarchical/beta-binomial model of replay outcomes as primary behavioral outcome; muteval as an independent operator baseline (pinned version).
+- **Done 2026-12-01:** grader edge-case audit (`tests/test_grader_edges.py`, 92 cases; 26 grader gaps fixed in `mtm/grading.py` and `data/rules.yaml`; regrading v3 changes 0 of 5,076 verdicts); rule families (13, `family:` in `data/rules.yaml`, PROPOSED for the author to confirm) with family-level hold-out in `predict.evaluate(family_of=...)`.
+- **Real gaps, for later (no spend):** no analysis snapshot test that regenerates the published tables from a fixture; the classifier ablation grid (size- and class-matched mutant training, mixture ratios); hierarchical/beta-binomial model of replay outcomes as primary behavioral outcome; muteval as an independent operator baseline (pinned version).
 - **Author decisions:** the auditor suggests a stricter discovery gate (at least 20 partial or contextual faults across at least 10 rules and 2 trajectories) than ours (10 across 5 rules), and adding a "retained-but-ignored" stratum. Venue: TOSEM first, EMSE fallback (SCImago Q1); TMLR is Q2 in SCImago 2025, so it does not meet a Q1 requirement.
+
+## Status 2026-12-01
+
+- **Labeling:** in progress (main annotator on 120, author second on 40). Nothing to do until the CSV returns.
+- **Grader review:** `docs/review/grader_review_sheet.csv` (all 60 cases, disputed first). After the grader fixes, 51 of 60 agree; **9 judgment calls** remain for the author. The author fills `your_verdict`; Claude then writes them into `grader_challenges.yaml` with `approved: true`.
+- **Author to confirm:** the 13 rule families; the discovery gate (keep 10 faults across 5 rules, or the audit's 20 across 10 rules and 2 trajectories).
+- **Next code work (no spend):** classifier ablation grid, analysis snapshot test, beta-binomial replay model.
+- **Grader or rule changes alter the fingerprint:** any new run needs a new `run_name`; `mtm import-run` still reproduces v3.
