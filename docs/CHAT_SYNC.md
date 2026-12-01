@@ -104,3 +104,12 @@ The auditor could not find the repo (it is public: `aseumal/mutants-that-matter`
   checklist passes by Sat 5 Dec; otherwise it is presented as "protocol ready". Open question for Anthony: allow the
   30-trace check after his own 40 labels rather than after all 120. Discovery Phase A on a second model is optional and
   needs Ajay's OK (mentor order: Appendix E before new models). No other new experiments before TARA.
+
+## Parked idea: white-box extension (2026-12-01, not for TARA or the Q1 paper)
+
+- Black-box rule mutation cannot represent "rule intact in the summary but disobeyed" (ARCBench's dominant case).
+  A white-box follow-up would probe an open-weight agent's activations to ask whether the rule is still active.
+- Not now: Haiku exposes no activations; small open models may not follow the JSON action protocol; sleeper-probe
+  showed probes mostly read the prompt, so a probe here would likely just detect rule text presence (= deletion).
+- Use: one line on the TARA "next steps" slide. Candidate second paper after the Q1 paper; reuse the sleeper-probe
+  probe pipeline.
