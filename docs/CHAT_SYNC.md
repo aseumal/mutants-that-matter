@@ -154,3 +154,7 @@ an exploratory arm or second paper.
 - Offline estimate: $0.14 + $0.57 + $0.96 = about $1.67 (estimate, not a bound). API key checked with one 1-token call.
 - **Still blocking the import:** author's 40 labels, grader sheet (9 decisions), 12 span review, "C5 off", and the
   decision to do the 30-trace check after his own 40 labels. Nothing paid runs until these are in.
+- **Exact size (dry-run import, 2026-12-04, offline):** 2,544 episodes (240 / 852 / 1,452), so about $0.45 at list
+  prices. `mtm cost` overcounts Stage 2 configs (~9,400 episodes); use `mtm plan` after import. The dry run confirmed
+  v3 imports under the current graders. Ready-made: `scripts/apply_grader_review.py <sheet.csv>`.
+- **TARA slide outline:** `docs/tara/slides_OUTLINE.md` (10 slides + likely Q&A).
