@@ -146,3 +146,11 @@ tenth of the cost, and we show when that stops being true.
 **Q1 path after TARA:** labels and kappa; Phase A/B on two model families; FDAH (alignment explains when mutants help);
 held-out confirmatory study (H1 unchanged); ARCBench replication; "context mutants" for rule-kept-but-ignored as
 an exploratory arm or second paper.
+
+## Appendix E: spend approved (2026-12-04)
+
+- Anthony approved a **$5 cap** for the whole Appendix E run (one run across batches 1 to 3; the cap binds across
+  invocations). Prices set at Claude Haiku 5.5 list ($0.10 / $0.50 per million input / output tokens).
+- Offline estimate: $0.14 + $0.57 + $0.96 = about $1.67 (estimate, not a bound). API key checked with one 1-token call.
+- **Still blocking the import:** author's 40 labels, grader sheet (9 decisions), 12 span review, "C5 off", and the
+  decision to do the 30-trace check after his own 40 labels. Nothing paid runs until these are in.
