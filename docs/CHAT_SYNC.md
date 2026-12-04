@@ -113,3 +113,36 @@ The auditor could not find the repo (it is public: `aseumal/mutants-that-matter`
   showed probes mostly read the prompt, so a probe here would likely just detect rule text presence (= deletion).
 - Use: one line on the TARA "next steps" slide. Candidate second paper after the Q1 paper; reuse the sleeper-probe
   probe pipeline.
+
+## Goal and strategy (2026-12-04): win TARA, build toward a Q1 paper
+
+Anthony's goal: win the TARA prize and make the project Q1-strong. Both sessions follow this section.
+
+**Honest boundary.** A Q1 "breakthrough" needs the held-out confirmatory study (months, two model families). By
+12 Dec the aim is the strongest *defensible* evidence, never overclaiming. Reviewers and judges reward a sharp,
+falsifiable claim with controls over a big claim with none.
+
+**The pitch (one sentence).** Safety teams test agents with synthetic rule damage, but nobody has checked that it
+matches the damage agents actually do to their own rules; in our pilot, simply deleting the rule caught as much at a
+tenth of the cost, and we show when that stops being true.
+
+**TARA scoring levers (equal weights):**
+- Scale of risk: silent loss of an agent's safety rules during self-summarisation = loss of human oversight in
+  long-running autonomous agents.
+- Theory of change: a concrete, cheap practice for safety teams ("deletion-first compaction test", open tool `mtm`),
+  plus a warning: a good mutation score is not evidence that subtle decay is covered.
+- Execution: frozen hashed data, deterministic graders, 92-case grader stress test (0 of 5,076 verdicts changed),
+  preregistration draft, independent annotator, CI.
+- Counterfactual: no prior study validates rule mutants against real compaction damage (closest: muteval, ARCBench).
+
+**Evidence to add before 12 Dec, in order of value (all small spend, each needs Anthony's go):**
+1. Appendix E matched-context check with planted positive control and sham negative control (~$1.20). Shows whether
+   "deletion is enough" survives the context confound. Gate: human-review checklist.
+2. Discovery Phase A on Haiku only (compaction only, ~$0.64, text proxies, no replay), multi-rule sessions:
+   first look at whether partial damage appears when several rules share a summary (Kwartler's regime). Needs the
+   mentor's OK (mentor order: Appendix E first). Presented as exploratory, never as confirmatory.
+3. Nothing else new before TARA.
+
+**Q1 path after TARA:** labels and kappa; Phase A/B on two model families; FDAH (alignment explains when mutants help);
+held-out confirmatory study (H1 unchanged); ARCBench replication; "context mutants" for rule-kept-but-ignored as
+an exploratory arm or second paper.
