@@ -96,14 +96,14 @@ The auditor could not find the repo (it is public: `aseumal/mutants-that-matter`
 ## TARA final project (decided 2026-12-01 in chat)
 
 - **Anthony presents Mutants That Matter solo** at TARA Presentation Day (Sat 12 Dec, Manila, 10 min + 3 min Q&A).
-  Nathaniel Aquino presents the sleeper-probe project (his idea; Anthony is the second implementation, credited there).
+  A teammate presents the sleeper-probe project (their idea; Anthony is the second implementation, credited there).
 - **Prize eligibility:** one-page report on the TARA template, as a PDF, uploaded by **Thu 10 Dec EoD**.
 - **Scoring (equal weights):** scale of risk, theory of change, execution, counterfactual impact. Lead with the
   catastrophic-risk link: silent decay of an agent's safety rules during self-summarisation = loss of human oversight.
 - **Plan:** Appendix E (with its planted positive control and sham negative control) runs only if the human review
   checklist passes by Sat 5 Dec; otherwise it is presented as "protocol ready". Open question for Anthony: allow the
   30-trace check after his own 40 labels rather than after all 120. Discovery Phase A on a second model is optional and
-  needs Ajay's OK (mentor order: Appendix E before new models). No other new experiments before TARA.
+  needs the mentor's OK (mentor order: Appendix E before new models). No other new experiments before TARA.
 
 ## Parked idea: white-box extension (2026-12-01, not for TARA or the Q1 paper)
 
