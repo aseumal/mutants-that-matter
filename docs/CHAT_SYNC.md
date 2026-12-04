@@ -158,3 +158,13 @@ an exploratory arm or second paper.
   prices. `mtm cost` overcounts Stage 2 configs (~9,400 episodes); use `mtm plan` after import. The dry run confirmed
   v3 imports under the current graders. Ready-made: `scripts/apply_grader_review.py <sheet.csv>`.
 - **TARA slide outline:** `docs/tara/slides_OUTLINE.md` (10 slides + likely Q&A).
+
+## Appendix E provisional run: COMPLETE (2026-12-04)
+
+- Run `stage2-feasibility-v3-provisional` (before human review): 2,544 of 2,544 episodes, 0 pending, 0 invalid,
+  32 censored, 27 with a parse error; measured cost **$0.82** (cap $2). One Anthropic 500 error mid-batch 2; resumed.
+- Controls: rule intact 0/324 violating; rule restored in matched context 0/108; planted partial fault 39/108
+  (positive control fires). 7 planned conditions not generated (no policy span / no narrow_scope mutant), reported.
+- **Outcomes on the natural residues are NOT reported yet**: 3 of the 12 residues are in the author's 40
+  second-annotator rows, so results wait until those labels are done (or the author asks for the 9-residue view).
+- Final run (after grader sheet, spans, "C5 off") reuses configs/stage2_feasibility*.yaml; expect about $0.80.
