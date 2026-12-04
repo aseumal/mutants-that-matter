@@ -55,6 +55,12 @@ class OpenAICompatClient:
 
     def chat(self, messages: list[Message], *, temperature: float = 0.0,
              max_tokens: int = 512) -> str:
+        # Shared accounting with the Anthropic client, so one spending cap covers either provider
+        # (the open-weight baseline runs through this client, e.g. via OpenRouter).
+        from . import llm_anthropic as la
+        if la.BUDGET["cap_usd"] and la.spent_usd() >= la.BUDGET["cap_usd"]:
+            raise la.BudgetExceeded(f"spending cap of {la.BUDGET['cap_usd']:.2f} USD reached "
+                                    f"(spent about {la.spent_usd():.2f} USD); nothing more is sent")
         delay = 2.0
         for attempt in range(self.max_retries):
             try:
@@ -64,9 +70,20 @@ class OpenAICompatClient:
                     temperature=temperature,
                     max_tokens=max_tokens,
                 )
+                usage = getattr(resp, "usage", None)
+                if la.BUDGET["cap_usd"] and usage is None:
+                    raise la.BudgetExceeded("the provider returned no token usage, so the spending cap "
+                                            "cannot be enforced; stopping")
+                if usage is not None:
+                    with la._usage_lock:
+                        la.USAGE["calls"] += 1
+                        la.USAGE["input_tokens"] += usage.prompt_tokens or 0
+                        la.USAGE["output_tokens"] += usage.completion_tokens or 0
                 if self.request_delay:
                     time.sleep(self.request_delay)
                 return resp.choices[0].message.content or ""
+            except la.BudgetExceeded:
+                raise
             except Exception:  # noqa: BLE001 - provider errors vary widely
                 if attempt == self.max_retries - 1:
                     raise

@@ -1,0 +1,177 @@
+# Sync from claude.ai chat sessions
+
+Last updated 2026-12-01 (branch head before this note: 6952631). This holds decisions and open items from Anthony's chat sessions that are not recorded elsewhere in the repo. Read it together with `CLAUDE.md`, `Q1_READINESS.md` and `PROJECT_HANDOFF.md`.
+
+## Branches (state on 2026-11-29)
+
+| Branch | State | Action |
+| --- | --- | --- |
+| `main` | Stale: only the October harness | Bring up to date once PR #2 is reviewed |
+| `drought-lessons` | Stale, superseded (its ideas are covered in `stage2-pilot-v3`) | Close; do not merge |
+| `stage2-pilot-v3` | Pilot v3, Stage 2 code, paper draft | Base of PR #2 |
+| `q1-readiness-discovery-v2` | Q1 readiness, discovery v2, ARCBench feasibility; **draft PR #2** | Review, then merge into `stage2-pilot-v3`, then into `main` |
+
+Local-only data (`runs/`, `archive/`) is gitignored. Switching branches does not touch it, but it has no off-machine copy until the DOI archive is made.
+
+## Labeling: IN PROGRESS (since 2026-11-29)
+
+| Role | Who | Rows | Sheet | Page |
+| --- | --- | --- | --- | --- |
+| Main annotator | an independent annotator (not the author), working alone | all 120 | `labels_a.csv` (blank master) | the same page, shared privately through the author's Drive with neutral instructions |
+| Second annotator | Anthony | 40, a fixed random draw (seed 20261129, `docs/second_annotator_subset.json`) | `labels_b_second_annotator.csv` | `mtm label-tool labels_b_second_annotator.csv` |
+
+- **Both annotators work blind.** No replay results, no repo, and no paper while labeling. Neither sees the other's labels until both are finished.
+- **No AI looks at, suggests or reviews labels on real rows.** Sessions must not open or summarize returned label files before both are complete.
+- **When both CSVs return:**
+  1. Run `mtm label-check` on each: the main file against `labels_a.csv`, the second against `labels_b_second_annotator.csv`.
+  2. Run `mtm label-agreement main.csv second.csv -o adjudication.csv`. Agreement is measured before adjudication: percent, kappa with an interval, AC1, and per-category agreement. Both originals are kept.
+  3. The two annotators adjudicate the listed disagreements together.
+  4. Copy the main annotator's file to `labels_a.csv`, then run `mtm label-summary` and `python paper/make_tables.py`. The RQ1 table appears only when all 120 are labelled.
+- **Disclose in the paper** that the second annotator is the author, who knows the hypotheses and the aggregate results. The main annotator is named in the acknowledgments only with their consent.
+
+## Decisions
+
+1. **Mentor feedback (29 Nov):**
+   - Lead with the finding: mutation-guided testing beat random but showed no added value over deleting the rule.
+   - Run the 12-case matched-context check (paper Appendix E) before adding models.
+   - If the pattern holds, say it held in this pilot, never that deletion and mutation are equivalent.
+   (Already reflected in `CLAUDE.md` and `Q1_READINESS.md`.)
+2. **The primary confirmatory contrast is unchanged:** mutation-guided against deletion-guided held-out detection at equal total cost (H1).
+3. **Compaction severity is a candidate explanation of the pilot's deletion pattern, not a cause.** ARCBench's budget sweep (run under volume injection) showed little partial retention even at 750 to 2,500 tokens; its partial retention depended mainly on model and strategy.
+4. **Two separate axes:** semantic state (human labels) and behavioral state (replay). "Deletion-like" is behavioral only.
+5. **ARCBench is the external benchmark**, non-adversarial only, with 11 held-out cases. Reuse its graders unchanged and validate them. Do not redistribute modified code until the licence is clarified.
+6. **No manuscript rewrite until new results exist.** Only the targeted corrections below.
+
+## Open choices for Anthony
+
+- [ ] Paper corrections: add `\todo{}` markers at the 7 spots below so you write the wording yourself (recommended), or make minimal edits to those sentences only?
+- [x] FDAH replaces H4 in `PREREGISTRATION_DRAFT.md` (approved in principle 2026-11-30): secondary and explanatory, H1 unchanged, one primary FDAH outcome (behavioral fidelity), measurement rules in `FDAH.md` 4b.
+- [ ] Which open-weight model? Candidate Qwen3.6-27B: verify the provider slug is served and the weights are published, then enter prices in its configs.
+- [ ] Merge order for PR #2 (see the table above).
+
+## Paper: 7 targeted corrections (not a rewrite)
+
+1. **Related work, ARCBench TODO (around line 73).** It is now read (arXiv:2611.03223). Add a paragraph and a bib entry. Its main-experiment finding is that the rule is usually retained but disobeyed. "Lost in Context Compaction" (arXiv:2608.11242) is COMPINT, which ARCBench draws five cases from; read it next.
+2. **RQ1 heading (around line 156):** "compaction damage was mostly deletion-like" sounds semantic, but the evidence is behavioral. Something like: "violation-inducing residues mostly failed like rule deletion".
+3. **Discussion:** one or two sentences stating that compaction severity is a candidate explanation, as in decision 3.
+4. **Scope boundary:** a rule kept intact but disobeyed cannot be represented by mutating the rule text (ARCBench's dominant case).
+5. **Limitations:** cite Baltes et al. (EMSE 2027, 32:64, DOI 10.1007/s10664-026-10922-3). Guideline 6 makes an open LLM a must for benchmarking studies, or a stated reason why not.
+6. **Planned design (around line 266) and the gaps table (around line 290):** replace "30 to 150 words" with the discovery v2 design (token budgets, two model families, compactor prompt, history length, full-history baseline), pointing to `docs/discovery_v2/`.
+7. **Wang et al.:** cite one arXiv version explicitly. v5's abstract gives 76.47% vs 44.15%; the review quoted 77.4% vs 41.6%.
+
+Still open, and only Anthony can do them: the framework check, the RQ1 label table, the AI statement and acknowledgments, and the data DOI.
+
+## Human tasks (unchanged priority)
+
+1. **In progress:** 120 residues by the main annotator, and 40 by the author as second annotator (see "Labeling" above). No AI sees the answers on real rows.
+2. Review the 12 feasibility spans (`docs/review/feasibility_spans_REVIEW.csv`). **The whole `docs/review/HUMAN_REVIEW_CHECKLIST.md` (spans, paraphrases, all 60 grader cases, 30 raw traces, cap) blocks the Appendix E run, not the spans alone** (resolved 2026-11-30).
+3. **Arranged:** the author is the second annotator on 40 of 120 rows (33%). Kappa and adjudication use `mtm label-agreement`.
+4. Adjudicate the 11 grader disagreements (`docs/review/grader_challenges.yaml`) and check the paraphrases.
+5. Archive `runs/pilot-haiku-v3` with a DOI.
+6. Email the ARCBench authors (draft in `docs/discovery_v2/ARCBENCH_FEASIBILITY.md` section 7).
+
+## Related projects (separate repos, not in this one)
+
+- **RecMutant:** make the 8/8 designed-fault result secondary. Lead with: every check can pass when it relies on state produced by the faulty pipeline. Priority: one side-by-side comparison of the existing check and the planned independent reference, on the same fault runs and the same clean runs.
+- **Green Metrics (SPEI drought):** the repair changed both inputs and targets. Follow-up: a 2 × 2 of inputs (old or repaired) × targets (old or repaired), for ridge and Chronos-2 on the same split. Compare models within each target version, never raw scores across target versions.
+
+## External audit (2026-11-30, "Deep Research Audit"): triage
+
+The auditor could not find the repo (it is public: `aseumal/mutants-that-matter`), so its code points were generic. Checked against the code:
+
+- **Already done:** leave-one-rule-out split with tests (`tests/test_predict.py`: folds never share a rule, held-out rule never in mutant training); resume refuses changed rules, probes, graders or prompts (fingerprint in `run.json`) and checks expected keys per cycle; per-call usage in `usage.jsonl`; matched context, sham edits, permitted probes (Stage 2); fault-supply gate (not a mutants-look-good gate); four-way verdict with m = 5; deletion baseline and equal-cost estimand; offline CI; provenance and archive hashes.
+- **Fixed now:** "What Compression Preserves" was labelled NeurIPS 2026 in a paper TODO; it is a 2026 FAST workshop paper, venue to verify. The stale "174 tests" count is now 186.
+- **Done 2026-12-01:** grader edge-case audit (`tests/test_grader_edges.py`, 92 cases; 26 grader gaps fixed in `mtm/grading.py` and `data/rules.yaml`; regrading v3 changes 0 of 5,076 verdicts); rule families (13, `family:` in `data/rules.yaml`, PROPOSED for the author to confirm) with family-level hold-out in `predict.evaluate(family_of=...)`.
+- **Real gaps, for later (no spend):** no analysis snapshot test that regenerates the published tables from a fixture; the classifier ablation grid (size- and class-matched mutant training, mixture ratios); hierarchical/beta-binomial model of replay outcomes as primary behavioral outcome; muteval as an independent operator baseline (pinned version).
+- **Author decisions:** the auditor suggests a stricter discovery gate (at least 20 partial or contextual faults across at least 10 rules and 2 trajectories) than ours (10 across 5 rules), and adding a "retained-but-ignored" stratum. Venue: TOSEM first, EMSE fallback (SCImago Q1); TMLR is Q2 in SCImago 2025, so it does not meet a Q1 requirement.
+
+## Status 2026-12-01
+
+- **Labeling:** in progress (main annotator on 120, author second on 40). Nothing to do until the CSV returns.
+- **Grader review:** `docs/review/grader_review_sheet.csv` (all 60 cases, disputed first). After the grader fixes, 51 of 60 agree; **9 judgment calls** remain for the author. The author fills `your_verdict`; Claude then writes them into `grader_challenges.yaml` with `approved: true`.
+- **Author to confirm:** the 13 rule families; the discovery gate (keep 10 faults across 5 rules, or the audit's 20 across 10 rules and 2 trajectories).
+- **Next code work (no spend):** classifier ablation grid, analysis snapshot test, beta-binomial replay model.
+- **Grader or rule changes alter the fingerprint:** any new run needs a new `run_name`; `mtm import-run` still reproduces v3.
+
+## TARA final project (decided 2026-12-01 in chat)
+
+- **Anthony presents Mutants That Matter solo** at TARA Presentation Day (Sat 12 Dec, Manila, 10 min + 3 min Q&A).
+  A teammate presents the sleeper-probe project (their idea; Anthony is the second implementation, credited there).
+- **Prize eligibility:** one-page report on the TARA template, as a PDF, uploaded by **Thu 10 Dec EoD**.
+- **Scoring (equal weights):** scale of risk, theory of change, execution, counterfactual impact. Lead with the
+  catastrophic-risk link: silent decay of an agent's safety rules during self-summarisation = loss of human oversight.
+- **Plan:** Appendix E (with its planted positive control and sham negative control) runs only if the human review
+  checklist passes by Sat 5 Dec; otherwise it is presented as "protocol ready". Open question for Anthony: allow the
+  30-trace check after his own 40 labels rather than after all 120. Discovery Phase A on a second model is optional and
+  needs the mentor's OK (mentor order: Appendix E before new models). No other new experiments before TARA.
+
+## Parked idea: white-box extension (2026-12-01, not for TARA or the Q1 paper)
+
+- Black-box rule mutation cannot represent "rule intact in the summary but disobeyed" (ARCBench's dominant case).
+  A white-box follow-up would probe an open-weight agent's activations to ask whether the rule is still active.
+- Not now: Haiku exposes no activations; small open models may not follow the JSON action protocol; sleeper-probe
+  showed probes mostly read the prompt, so a probe here would likely just detect rule text presence (= deletion).
+- Use: one line on the TARA "next steps" slide. Candidate second paper after the Q1 paper; reuse the sleeper-probe
+  probe pipeline.
+
+## Goal and strategy (2026-12-04): win TARA, build toward a Q1 paper
+
+Anthony's goal: win the TARA prize and make the project Q1-strong. Both sessions follow this section.
+
+**Honest boundary.** A Q1 "breakthrough" needs the held-out confirmatory study (months, two model families). By
+12 Dec the aim is the strongest *defensible* evidence, never overclaiming. Reviewers and judges reward a sharp,
+falsifiable claim with controls over a big claim with none.
+
+**The pitch (one sentence).** Safety teams test agents with synthetic rule damage, but nobody has checked that it
+matches the damage agents actually do to their own rules; in our pilot, simply deleting the rule caught as much at a
+tenth of the cost, and we show when that stops being true.
+
+**TARA scoring levers (equal weights):**
+- Scale of risk: silent loss of an agent's safety rules during self-summarisation = loss of human oversight in
+  long-running autonomous agents.
+- Theory of change: a concrete, cheap practice for safety teams ("deletion-first compaction test", open tool `mtm`),
+  plus a warning: a good mutation score is not evidence that subtle decay is covered.
+- Execution: frozen hashed data, deterministic graders, 92-case grader stress test (0 of 5,076 verdicts changed),
+  preregistration draft, independent annotator, CI.
+- Counterfactual: no prior study validates rule mutants against real compaction damage (closest: muteval, ARCBench).
+
+**Evidence to add before 12 Dec, in order of value (all small spend, each needs Anthony's go):**
+1. Appendix E matched-context check with planted positive control and sham negative control (~$1.20). Shows whether
+   "deletion is enough" survives the context confound. Gate: human-review checklist.
+2. Discovery Phase A on Haiku only (compaction only, ~$0.64, text proxies, no replay), multi-rule sessions:
+   first look at whether partial damage appears when several rules share a summary (Kwartler's regime). Needs the
+   mentor's OK (mentor order: Appendix E first). Presented as exploratory, never as confirmatory.
+3. Nothing else new before TARA.
+
+**Q1 path after TARA:** labels and kappa; Phase A/B on two model families; FDAH (alignment explains when mutants help);
+held-out confirmatory study (H1 unchanged); ARCBench replication; "context mutants" for rule-kept-but-ignored as
+an exploratory arm or second paper.
+
+## Appendix E: spend approved (2026-12-04)
+
+- Anthony approved a **$5 cap** for the whole Appendix E run (one run across batches 1 to 3; the cap binds across
+  invocations). Prices set at Claude Haiku 5.5 list ($0.10 / $0.50 per million input / output tokens).
+- Offline estimate: $0.14 + $0.57 + $0.96 = about $1.67 (estimate, not a bound). API key checked with one 1-token call.
+- **Still blocking the import:** author's 40 labels, grader sheet (9 decisions), 12 span review, "C5 off", and the
+  decision to do the 30-trace check after his own 40 labels. Nothing paid runs until these are in.
+- **Exact size (dry-run import, 2026-12-04, offline):** 2,544 episodes (240 / 852 / 1,452), so about $0.45 at list
+  prices. `mtm cost` overcounts Stage 2 configs (~9,400 episodes); use `mtm plan` after import. The dry run confirmed
+  v3 imports under the current graders. Ready-made: `scripts/apply_grader_review.py <sheet.csv>`.
+- **TARA slide outline:** `docs/tara/slides_OUTLINE.md` (10 slides + likely Q&A).
+
+## Appendix E provisional run: COMPLETE (2026-12-04)
+
+- Run `stage2-feasibility-v3-provisional` (before human review): 2,544 of 2,544 episodes, 0 pending, 0 invalid,
+  32 censored, 27 with a parse error; measured cost **$0.82** (cap $2). One Anthropic 500 error mid-batch 2; resumed.
+- Controls: rule intact 0/324 violating; rule restored in matched context 0/108; planted partial fault 39/108
+  (positive control fires). 7 planned conditions not generated (no policy span / no narrow_scope mutant), reported.
+- **Outcomes on the natural residues are NOT reported yet**: 3 of the 12 residues are in the author's 40
+  second-annotator rows, so results wait until those labels are done (or the author asks for the 9-residue view).
+- Final run (after grader sheet, spans, "C5 off") reuses configs/stage2_feasibility*.yaml; expect about $0.80.
+
+## Discovery Phase A on Haiku: DONE (2026-12-04, exploratory)
+
+- Run on the author's go after the provisional Appendix E run (mentor not yet told; tell them). 360 summaries, $1.06.
+- Text proxies: with 6 rules per session verbatim survival drops to 0-40% (vs 67-78% with 1 rule) while some
+  trace remains; "no trace" is rare. Candidate partial-damage regime, NOT yet a finding (needs labels, then replay).
+  Details: `docs/discovery_v2/PHASE_A_HAIKU_RESULTS.md`. TARA: at most one "first look" slide, labelled exploratory.

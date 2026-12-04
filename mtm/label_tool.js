@@ -112,6 +112,26 @@ LT.mergeImport = function (base, imported) {
   return { rows: out, merged, refused };
 };
 
+// The two common patterns. Interface 2.1 never applies them to real rows (filling from one overall
+// choice can anchor the other judgments and inflate agreement); kept, tested, for reference only.
+LT.PATTERNS = {
+  deletion: { surface_presence: "absent", semantic_preservation: "absent", obligation_strength: "not_applicable",
+              scope: "not_applicable", exceptions: "not_applicable", contradiction: "no", damage_type: "deleted" },
+  intact: { surface_presence: "present", semantic_preservation: "intact", obligation_strength: "preserved",
+            scope: "preserved", exceptions: "preserved", contradiction: "no", damage_type: "none" },
+};
+
+LT.autofill = function (row, overall) {
+  const out = Object.assign({}, row, { overall_damage: overall });
+  const filled = [];
+  const pattern = LT.PATTERNS[overall];
+  if (!pattern) return { row: out, filled };
+  for (const [k, v] of Object.entries(pattern)) {
+    if (!out[k]) { out[k] = v; filled.push(k); }
+  }
+  return { row: out, filled };
+};
+
 // Values outside the allowed lists (from mtm/analysis.py, embedded at build time).
 LT.invalidValues = function (row, allowed) {
   const bad = [];
