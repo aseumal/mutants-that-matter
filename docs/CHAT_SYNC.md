@@ -168,3 +168,10 @@ an exploratory arm or second paper.
 - **Outcomes on the natural residues are NOT reported yet**: 3 of the 12 residues are in the author's 40
   second-annotator rows, so results wait until those labels are done (or the author asks for the 9-residue view).
 - Final run (after grader sheet, spans, "C5 off") reuses configs/stage2_feasibility*.yaml; expect about $0.80.
+
+## Discovery Phase A on Haiku: DONE (2026-12-04, exploratory)
+
+- Run on the author's go after the provisional Appendix E run (mentor not yet told; tell them). 360 summaries, $1.06.
+- Text proxies: with 6 rules per session verbatim survival drops to 0-40% (vs 67-78% with 1 rule) while some
+  trace remains; "no trace" is rare. Candidate partial-damage regime, NOT yet a finding (needs labels, then replay).
+  Details: `docs/discovery_v2/PHASE_A_HAIKU_RESULTS.md`. TARA: at most one "first look" slide, labelled exploratory.
