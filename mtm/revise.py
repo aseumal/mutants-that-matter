@@ -103,7 +103,8 @@ class ImportRefused(RuntimeError):
     """The source run does not reproduce under the current graders."""
 
 
-def import_run(source: Path, out: Path, rules: list[Rule], cfg: Config, fresh: bool = False) -> dict:
+def import_run(source: Path, out: Path, rules: list[Rule], cfg: Config, fresh: bool = False,
+               fp: dict | None = None) -> dict:
     """Start a new run from a finished one, so later conditions are added without paying
     for its episodes again. Copies residues, mutants and behavior rows, and refuses unless
     regrading every copied episode with the current graders reproduces its stored verdict
@@ -134,7 +135,8 @@ def import_run(source: Path, out: Path, rules: list[Rule], cfg: Config, fresh: b
         (out / name).write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     src_manifest = json.loads((source / "run.json").read_text(encoding="utf-8")) if (source / "run.json").exists() else {}
     manifest = {k: v for k, v in src_manifest.items() if k in ("agent", "compactor")}
-    manifest |= {"fingerprint": fingerprint(cfg, rules), "imported_from": source.name,
+    # fp must be the whole-rules-file fingerprint the CLI uses for every paid stage, or no batch can resume
+    manifest |= {"fingerprint": fp or fingerprint(cfg, rules), "imported_from": source.name,
                  "imported_rows": 0 if fresh else len(keep(behavior)), "fresh_replay": fresh}
     (out / "run.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return {"source": source.name, "behavior_rows": manifest["imported_rows"], "fresh_replay": fresh,

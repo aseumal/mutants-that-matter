@@ -221,7 +221,7 @@ def main(argv: list[str] | None = None) -> int:
         if not args.source:
             ap.error("import-run needs --source <run name>")
         try:
-            print(json.dumps(import_run(out.parent / args.source, out, rules, cfg, fresh=args.fresh), indent=2))
+            print(json.dumps(import_run(out.parent / args.source, out, rules, cfg, fresh=args.fresh, fp=fp), indent=2))
         except ImportRefused as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 2

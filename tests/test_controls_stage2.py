@@ -166,3 +166,20 @@ def test_fresh_import_replays_everything_and_accounting_adds_up(tmp_path):
     result = analyze_stage2(dst)
     if result["matched"]:
         assert "absent" in result["matched"]["paired_rate_difference_vs_natural"]
+
+
+def test_imported_run_resumes_under_a_rule_subset_batch(tmp_path):
+    """Regression (2026-12-04): import recorded a fingerprint over the selected rules only, while every paid
+    stage checks one over the whole rules file, so no batch could ever resume an imported run."""
+    import json
+    from mtm.experiment import check_manifest, fingerprint
+    from mtm.revise import import_run
+
+    src, dst = tmp_path / "src", tmp_path / "dst"
+    src.mkdir(); dst.mkdir()
+    cfg, rules, _ = _mock_run(src)
+    all_rules = load_rules()
+    fp = fingerprint(cfg, all_rules)
+    import_run(src, dst, rules, cfg, fresh=True, fp=fp)
+    assert json.loads((dst / "run.json").read_text())["fingerprint"] == fp
+    check_manifest(dst, fp, agent="mock")          # must not raise
