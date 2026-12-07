@@ -175,3 +175,16 @@ an exploratory arm or second paper.
 - Text proxies: with 6 rules per session verbatim survival drops to 0-40% (vs 67-78% with 1 rule) while some
   trace remains; "no trace" is rare. Candidate partial-damage regime, NOT yet a finding (needs labels, then replay).
   Details: `docs/discovery_v2/PHASE_A_HAIKU_RESULTS.md`. TARA: at most one "first look" slide, labelled exploratory.
+
+## ARCBench replication: set up (2026-12-08)
+
+- Local clone `~/Downloads/ARCBench` at upstream `a9ff59e` (unchanged since 27 Oct; still no licence). `npm ci` and
+  846 tests pass; offline smoke (fake model) 17/17 valid. Not forked publicly.
+- **Local change only (not redistributed):** env var `ARCBENCH_CASES=<ids>` filters cases in
+  `src/cli/run-commands.ts`; unset = unchanged behaviour, unknown ids refused. Used so the 11 held-out cases are never
+  run during development.
+- Ready: `mtm_local/dev_baseline.sh` = S1-style baseline on the 6 development cases, Claude Haiku 5.5 via OpenRouter
+  (same price as direct), k = 3: full context, compacted (prompting-h), rule absent = 54 episodes, well under $0.50.
+  Original graders, unmodified.
+- **Blocked on:** Anthony's OpenRouter key in `~/Downloads/ARCBench/.env`. Licence email to the authors still to send.
+  Mutation conditions wait for the licence reply, grader adjudication (8 probes) and blind extra probes.
