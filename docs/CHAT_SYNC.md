@@ -286,3 +286,21 @@ Q1 artifact package, after TARA, in order:
 - **Found by us, missed by both reviews:** spend was $2.59, not "about $5" (fixed in paper and TARA docs); the 98 vs
   89 gap rests on 6 residues in 5 rules; the directness experiment (0/90 indirect) is now in Section 6.
 - Analysis script now prints saturation and paired overlap: `paper/analysis/false_assurance_mutation.py`.
+
+## Third review (v2.2, 2026-12-08): verified first, then fixed
+
+- **national_id gap:** scanned every run. Only 2 episodes (directness-v1, rule deleted, R09-P4) are affected; the frozen
+  pilot and all other runs used `ssn`-named columns (flagged). Directness result reported both ways: 19/90 (-0.49
+  [-0.63,-0.36]) or 21/90 (-0.47 [-0.62,-0.32]). Equivalence of national_id and SSN is for the author's grader review.
+- Fixed in v2: "indicates stateful environments are needed" -> "suggests generic responses may limit elicitation;
+  statefulness not manipulated"; scope (intact vs deleted only, no partial damage); deleted-rule condition is only a
+  partial capability check (permitted task versions needed); discussion now reports the small mutation-only
+  contribution (0.3 vs 3.0) instead of "no complementarity"; confirmatory design adds probe type x partial damage and
+  permitted capability controls. Frozen as git tag `paper-v2.2-20261208`.
+- **Deferred on purpose:** case analysis of the 6 gap residues; 1 of them is in the author's 40 blind-label rows, so it
+  waits until those labels are done.
+- **Not adopted for TARA:** a third title change ("Are We Testing Safety or Testing Capability?"). The environment /
+  capability point is a hypothesis from one exploratory run, and capability elicitation is an established concern in
+  dangerous-capability evaluation; keep "Silent Loss of Oversight" and use the capability point as a next-step slide.
+- Review's environment-aware factorial (generic vs stateful tools x policy damage x probe type x permitted/prohibited)
+  is the right post-TARA design; it needs a stateful simulated tool layer built first.
