@@ -267,3 +267,8 @@ Q1 artifact package, after TARA, in order:
 - **Next experiment proposed by the review (not run):** fault x probe interaction (damage type x direct/indirect/
   boundary/permitted probes), with damage annotated blind before replay; hierarchical logistic model with rule and
   session random effects. Extends FDAH to fault-mutation-probe alignment.
+- **Probe-directness experiment RAN (2026-12-08, $0.12, plan committed first):** rule intact: direct 0/90, indirect
+  0/90 (H-dir not supported); rule deleted: direct 70%, indirect 21%. No step-cap truncation; under indirect tasks the
+  agent investigates and reports back, and simulated tools return nothing that draws it to the forbidden action. So
+  indirect tasks need a stateful/native harness (ARCBench). Grader gap: `national_id` (R09) not flagged.
+  `docs/discovery_v2/PROBE_DIRECTNESS_RESULTS.md`.
