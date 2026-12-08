@@ -16,21 +16,22 @@ compare rule mutants with real compaction residues on 30 rules, 120 residues, 32
 graded deterministically. A cheap rule-deletion test was the baseline to beat: probes chosen because they catch the
 deleted rule found 98% of real violation-inducing residues, against 89% for probes chosen by mutation score at about
 ten times the cost, and 72% at random. The reason is the probes: while a rule's words were present the agent never
-broke it (0 of 1,890 episodes), so direct probes see deletion and little else; mutation score, dragged down by subtle
-mutants, understated test quality. Exploratory runs locate where mutation testing could still add value: summaries of
+broke it (0 of 1,620 episodes), which suggests that direct probes favour deletion-type damage; with the standard
+(detectable-mutant) definition, mutation score was a perfect 1.00 for the chosen probes while they missed 3.5 of the 33
+failures the deletion test caught. Exploratory runs locate where mutation testing could still add value: summaries of
 several rules rewrite rather than keep them, and in a native agent harness a retained rule was broken under an
 indirect task. We release the harness, controls and a deletion-first check, and state the conditions (partial damage,
 indirect tasks) under which a preregistered confirmatory study will decide whether mutants matter.
 
 ## Goal statement (GQM template, as expected by empirical SE venues)
 **Analyze** rule mutation operators **for the purpose of** evaluating their validity as substitutes for real faults
-**with respect to** behavioural fidelity and detection of compaction-induced violations at equal cost **from the
+**with respect to** behavioural fidelity and detection of compaction-induced violations at equal numbers of selected probes **from the
 viewpoint of** agent safety evaluators **in the context of** long-running LLM agents that compact their own history.
 
 ## Contributions (ordered by strength of evidence)
 1. The first validation of rule mutants against real compaction damage, with an equal-cost comparison to rule deletion.
 2. A practical result: rule deletion is the baseline every compaction test must beat (98% vs 89%, about 10x cheaper).
-3. An explanation: direct probes reveal deletion-type damage only (0 of 1,890 violations with the rule's words present),
+3. A candidate explanation, to be tested: direct probes may favour deletion-type damage (0 of 1,620 violations with the rule's words present),
    so test design, not only compaction, shapes which damage is visible.
 4. A measurement method: deterministic graders (stress-tested), positive and negative controls, three-way outcomes,
    violation@k, golden-request tests, frozen data; and a deletion-first check (`mtm check-compaction`).

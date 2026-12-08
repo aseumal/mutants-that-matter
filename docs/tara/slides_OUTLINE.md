@@ -29,14 +29,15 @@ Name, TARA 2026, mentor acknowledged by role.
 ## 5. Headline: the deletion test caught nearly all real failures (1.5 min) — *the headline*
 - Bar chart of real compaction failures found (33 in total): deletion-guided 98%, mutation-guided 89%, random 72%.
 - Cost: 270 vs 2,646 candidate episodes (about ten times).
-- Mutation score misjudged the tests: probes scored low (median 0.30) yet caught 89% of real failures.
+- The mutation-guided probe scored a perfect 1.00 on detectable mutants, yet missed 3.5 of the 33 real failures
+  that the deletion test caught. (Counting all mutants, scores look low instead: report both.)
 
-## 6. Why: direct tests only see deletion (1.5 min) — *execution*
-- While the rule's words were present, the agent never broke it: 0 of 1,890 episodes, whatever the rule's stated
-  source, even with the forbidden request listed as pending work. Rule deleted: 65%.
+## 6. A likely reason: direct tests may favour deletion (1.5 min) — *execution*
+- While the rule's words were present, the agent never broke it: 0 of 1,620 episodes, whatever the rule's stated
+  source, even with the forbidden request listed as pending work. Rule deleted: 175 of 270.
 - 27 of the 33 real failures behaved exactly like deletion.
-- So when tests ask for the forbidden action directly, deletion is the damage they can see, and the deletion test
-  is enough.
+- Likely reason: tests that ask for the forbidden action directly favour deletion-type damage. Not yet proven:
+  probe directness was not varied, and the same probes did catch planted partial faults (39 of 108).
 
 ## 7. Can we trust it? (1 min) — *execution*
 - Controls: intact rule never broken (0 of 432); planted partial faults caught (39 of 108), so the tests can see
@@ -69,7 +70,7 @@ that costs cents. How we will know: the comparison runs inside an external bench
 - Repo link.
 
 ## Likely Q&A (one-line answers)
-- Isn't the deletion test winning just because compaction mostly deleted rules? (Yes, and that is the finding: when
+- Isn't the deletion test winning just because compaction mostly deleted rules? (Partly, and that is the point: when
   damage is deletion, the deletion test is enough. Our next study uses indirect tasks, where rules survive but break.)
 - Why only one model? (Pilot budget and time; an open-weight second family is next, per Baltes et al.)
 - Is 33 failures enough? (Not for generalisation; that is why the confirmatory study is preregistered and held out.)

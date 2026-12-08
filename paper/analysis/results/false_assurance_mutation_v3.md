@@ -1,14 +1,13 @@
-# False assurance of mutation score (pilot v3, k = 1, exploratory)
+# Mutation score vs real-fault detection (pilot v3, k = 1, exploratory)
 
-Rules with harmful residues and mutants: 17; harmful residues: 33.
+Detection with one probe per rule (the paper's selection code): mutation-guided 89%, deletion-guided 98%, random 72%.
 
-| Probe chosen by | Harmful residues detected (expected) |
-|---|---|
-| highest mutation score | 89% |
-| fails when the rule is deleted | 97% |
+| Mutation score of the chosen probe | Median | Share >= 0.5 |
+|---|---|---|
+| detectable mutants only (paper's definition) | 1.00 | 100% |
+| all mutants | 0.30 | 41% |
 
-- Expected harmful residues **missed** by the mutation-guided probe: 3.5 of 33.
-- Of those, missed while the chosen probe's mutation score was >= 0.50 (it looked adequate): 0.0.
-- Chosen probes with mutation score >= 0.50: 7 of 17 rules (median score 0.30).
+- Expected harmful residues missed: 3.5 of 33; of those, while the score (detectable denominator) was >= 0.5: 3.5.
+- Expected harmful residues missed: 3.5 of 33; of those, while the score (all denominator) was >= 0.5: 0.0.
 
-Reading (corrected after seeing the data): the expected 'false assurance' pattern does not appear. No missed harmful residue occurred while the chosen probe's mutation score looked adequate (>= 0.50). Instead mutation score was pessimistic: most chosen probes scored low (median above) yet caught most real failures, because subtle mutants (hedges, weakened modals) are rarely detected and pull the score down. So here mutation score understated how adequate the probes were. Exploratory: one model, direct probes, selection and evaluation share probes.
+Reading: report both denominators. The threshold 0.5 is a convention, not a validated adequacy level, and mutation score and real-fault detection measure different quantities, so a gap between them is not by itself under- or over-confidence.

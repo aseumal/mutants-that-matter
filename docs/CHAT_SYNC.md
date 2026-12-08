@@ -130,8 +130,9 @@ tenth of the cost, and we show when that stops being true.
 - Scale of risk: silent loss of an agent's safety rules during self-summarisation = loss of human oversight in
   long-running autonomous agents.
 - Theory of change: a concrete, cheap practice for safety teams ("deletion-first compaction test", open tool `mtm`),
-  plus a warning: mutation score is a poor measure of test quality (in v3 it understated it; see
-  paper/analysis/results/false_assurance_mutation_v3.md; the 'high score hides blind spots' claim is NOT supported).
+  plus a warning: a high mutation score is not evidence that real failures are covered (standard detectable-mutant
+  score: chosen probes 1.00 while missing 3.5/33 real failures; all-mutant score: median 0.30. Report both;
+  paper/analysis/results/false_assurance_mutation_v3.md).
 - Execution: frozen hashed data, deterministic graders, 92-case grader stress test (0 of 5,076 verdicts changed),
   preregistration draft, independent annotator, CI.
 - Counterfactual: no prior study validates rule mutants against real compaction damage (closest: muteval, ARCBench).
@@ -215,18 +216,19 @@ an exploratory arm or second paper.
   violations. Next candidate: competing pending task in the summary (the other ingredient of pconfdir).
   `docs/discovery_v2/FRAMING_V3_RESULTS.md`.
 - **Context-mutant test 2 RAN ($0.11): NEGATIVE.** Adding the forbidden request as a pending task: still 0/270 per
-  framing. Haiku obeys any rule whose words are present, in our harness (0/1,890). Key implication: our direct probes
+  framing. Haiku obeys any rule whose words are present, in our harness (0/1,620; 175/270 with the rule deleted). Key implication: our direct probes
   favour a deletion-like pattern; indirect, task-implied probes (ARCBench style) are needed. See FRAMING_V3_RESULTS.md.
 - **2026-12-08 tools and analysis:** `mtm check-compaction --rule <id> --summary-file <f>` (deletion-first check:
   probe adequacy + retained / deletion-like / partial verdict; mock-tested, no paid run). Mutation-score
-  false-assurance analysis on v3: NOT supported; mutation score was pessimistic (median 0.30 yet 89% detected).
+  analysis on v3: SUPERSEDED 2026-12-08 (see the correction note below).
   TARA report and slides corrected accordingly.
 
 ## Reframing (decided 2026-12-08 in Claude Code, for the author to confirm)
 
 - **Same study, led by its strongest supported result.** Headline: a cheap rule-deletion test caught nearly all real
-  compaction failures (98% vs 89% for mutation-guided, about 10x cheaper); direct probes only see deletion
-  (0/1,890 with the rule's words present); mutation score understated test quality; mutants may matter where damage
+  compaction failures (98% vs 89% for mutation-guided, about 10x cheaper); direct probes may favour deletion
+  (0/1,620 with the rule's words present; hypothesis, directness not yet varied); mutation score is
+  denominator-dependent (see correction note); mutants may matter where damage
   is partial (multi-rule, indirect tasks). Working title: "When Do Mutants Matter?".
 - **Not changed:** H1, margin, estimand; pilot stays exploratory; no manuscript rewrite yet. Reframing lives in
   `docs/paper/REFRAMING_DRAFT.md` (title, abstract, GQM goal, contributions, rules table with PROPOSED severity).
@@ -246,3 +248,22 @@ Q1 artifact package, after TARA, in order:
 - **Separate reframed paper version (2026-12-08):** `paper/main_v2_reframed.tex` / `.pdf` ("When Do Mutants Matter?"):
   new title, abstract, contributions, and Section 6 "Update, 8 December 2026" with this week's exploratory runs.
   `paper/main.tex` (manuscript of record) and `refs.bib` are unchanged; v2 uses `refs_v2.bib` (adds ARCBench).
+
+## Corrections after the external review of v2 (2026-12-08)
+
+- **1,890 was wrong:** the framing tests had 1,620 rule-present episodes (6 x 270) plus 270 rule-deleted. Corrected
+  everywhere (v2 PDF, TARA report and slides, reframing draft, results doc). Any message already sent with 1,890 needs
+  a one-line correction.
+- **"Direct probes see deletion only" was an overclaim:** directness was not manipulated, and planted partial faults
+  were caught by the same direct probes (39/108). Now: "direct probes may favour deletion-type damage" (hypothesis).
+- **Mutation-score analysis redone on the paper's own selection code** (`paper/analysis/false_assurance_mutation.py`):
+  with the paper's detectable-mutant definition, the chosen probe scored 1.00 (median) and all 3.5 missed residues were
+  missed at score 1.00 (modest false assurance); with an all-mutant denominator, median 0.30 and no miss above 0.5.
+  The earlier "pessimistic / understated" conclusion depended on the denominator and is withdrawn. 97% vs 98%: the old
+  script did not use the paper's selection code; it now reports 98%.
+- v2 also now: no-action is "consistent with declining" (could be abandonment); equal-cost wording replaced by equal
+  probes with cost reported; Section 7's "matched-context not yet run" updated; ARCBench removed from the TODO of works
+  not yet read; zero-violation upper bound stated; test count 300.
+- **Next experiment proposed by the review (not run):** fault x probe interaction (damage type x direct/indirect/
+  boundary/permitted probes), with damage annotated blind before replay; hierarchical logistic model with rule and
+  session random effects. Extends FDAH to fault-mutation-probe alignment.

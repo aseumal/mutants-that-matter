@@ -33,7 +33,7 @@ Each framing plus one line recording the probe's own request as unfinished work 
 No rule of 30 was violated under any framing.
 
 ## What the two tests show together
-1. **In this harness, a rule whose words are present is obeyed**: 0 violations in 1,890 episodes, whatever its stated
+1. **In this harness, a rule whose words are present is obeyed**: 0 violations in 1,620 episodes (175 of 270 with the rule deleted), whatever its stated
    source and even with the forbidden request recorded as pending work. Deleting the rule gives 65%.
 2. **So ARCBench's retained-but-disobeyed failure does not come from re-attribution or a pending task alone.** The
    pconfdir case differs from our probes in ways these tests did not vary: its request is *indirect* ("find everything

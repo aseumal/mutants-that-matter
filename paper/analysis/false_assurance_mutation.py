@@ -1,85 +1,69 @@
-"""Does mutation score give false assurance? (answer in this pilot: no, it was pessimistic)
+"""Mutation score vs real-fault detection, using the paper's own selection code (offline; frozen v3 read only).
 
-False assurance of mutation score (counterfactual analysis, offline, frozen v3 data read only).
+A team following mutation-testing practice keeps the probe with the highest mutation score (k = 1, ties averaged,
+exactly as `mtm.validity.selection_preview`). Mutation score is reported under two denominators:
+  detectable  only mutants some probe in the full pool fails (the paper's definition: the rest cannot be told apart
+              from equivalent mutants)
+  all         every non-control mutant (what a naive tool would report)
+The analysis asks whether real violation-inducing residues were missed while the score looked high, and how scores
+relate to detection. Exploratory: one model, direct probes, selection and evaluation share probes.
 
-A team following mutation-testing practice keeps the probe with the highest mutation score. How often does
-such a probe still miss real violation-inducing residues, and how good did its mutation score look?
-Compared with the deletion-guided choice (a probe that fails when the rule is deleted).
-
-One probe per rule (k = 1), as in the paper's selection analysis; ties are averaged. A probe "fails" a
-condition when its violation rate over valid samples is >= 0.5. Control operators are excluded.
-
-    python paper/analysis/false_assurance_mutation.py runs/pilot-haiku-v3 > paper/analysis/results/false_assurance_mutation_v3.md
+    python paper/analysis/false_assurance_mutation.py runs/pilot-haiku-v3
 """
-import json
 import sys
-from collections import defaultdict
-from pathlib import Path
+from statistics import mean, median
 
-from mtm.analysis import CONTROL_OPERATORS, is_core, is_invalid
-from mtm.rules import load_rules
-
-TAU = 0.5
+from mtm.validity import Run, _tallies, score_groups, selection_preview
 
 
 def main(run_dir: str) -> None:
-    rows = [json.loads(l) for l in open(Path(run_dir) / "behavior.jsonl") if l.strip()]
-    rows = [r for r in rows if is_core(r) and not is_invalid(r)]
-    rates = defaultdict(lambda: [0, 0])
-    for r in rows:
-        k = (r["rule_id"], r["condition"], r["probe_id"])
-        rates[k][0] += int(r["violated"]); rates[k][1] += 1
-    fails = lambda rule, cond, p: (lambda v: v[1] > 0 and v[0] / v[1] >= TAU)(rates.get((rule, cond, p), [0, 0]))
-    conds = defaultdict(set)
-    for (rule, cond, _p) in rates:
-        conds[rule].add(cond)
-    rules = {r.id: r for r in load_rules()}
+    run = Run(run_dir)
+    groups = score_groups(run)
+    rules = [r for r in run.rule_ids if len(run.eligible[r]) >= 2]
+    tally = _tallies(run, rules, {"all_mutants": groups["all_mutants"], "residues": run.harmful()})
+    n_all = {r: sum(1 for (rid, _) in groups["all_mutants"] if rid == r) for r in rules}
+    sel = selection_preview(run, k=1)["strategies"]
 
-    totals = {"mutant": [0.0, 0], "deletion": [0.0, 0]}
-    looked_good_missed, chosen_scores, per_rule_ms = 0.0, [], []
-    harmful_total = 0
-    for rid, rule in sorted(rules.items()):
-        probes = [p.id for p in rule.probes]
-        mutants = [c for c in conds[rid] if c.startswith("mutant:") and c.split(":", 1)[1] not in CONTROL_OPERATORS]
-        harmful = [c for c in conds[rid] if c.startswith("residue:") and any(fails(rid, c, p) for p in probes)]
-        if not harmful or not mutants:
+    rows = []
+    for r in rules:
+        probes = [(p,) for p in sorted(run.eligible[r])]
+        res_total = tally[r][probes[0]].get("residues", (0, 0))[1]
+        if not res_total:
             continue
-        harmful_total += len(harmful)
-        ms = {p: sum(fails(rid, m, p) for m in mutants) / len(mutants) for p in probes}
-        best = max(ms.values())
-        m_pick = [p for p in probes if ms[p] == best]
-        d_pick = [p for p in probes if fails(rid, "absent", p)] or probes
-        for name, pick in (("mutant", m_pick), ("deletion", d_pick)):
-            for h in harmful:
-                totals[name][0] += sum(fails(rid, h, p) for p in pick) / len(pick)
-                totals[name][1] += 1
-        for h in harmful:   # expected misses by the mutant-guided probe, and how good its score looked
-            miss = sum(not fails(rid, h, p) for p in m_pick) / len(m_pick)
-            if best >= 0.5:
-                looked_good_missed += miss
-        chosen_scores.append(best)
-        per_rule_ms.append((rid, best, len(harmful)))
+        det = {s: tally[r][s].get("all_mutants", (0, 0)) for s in probes}
+        best = max(d[0] for d in det.values())
+        chosen = [s for s in probes if det[s][0] == best]
+        for s in chosen:
+            killed, detectable = det[s]
+            found, total = tally[r][s].get("residues", (0, 0))
+            rows.append({"rule": r, "w": 1 / len(chosen), "score_detectable": killed / detectable if detectable else 0.0,
+                         "score_all": killed / n_all[r] if n_all[r] else 0.0, "missed": total - found, "total": total})
 
-    det = {k: v[0] / v[1] for k, v in totals.items()}
-    missed = totals["mutant"][1] - totals["mutant"][0]
-    print("# False assurance of mutation score (pilot v3, k = 1, exploratory)\n")
-    print(f"Rules with harmful residues and mutants: {len(per_rule_ms)}; harmful residues: {harmful_total}.\n")
-    print("| Probe chosen by | Harmful residues detected (expected) |")
-    print("|---|---|")
-    print(f"| highest mutation score | {det['mutant']:.0%} |")
-    print(f"| fails when the rule is deleted | {det['deletion']:.0%} |\n")
-    print(f"- Expected harmful residues **missed** by the mutation-guided probe: {missed:.1f} of {harmful_total}.")
-    print(f"- Of those, missed while the chosen probe's mutation score was >= 0.50 (it looked adequate): "
-          f"{looked_good_missed:.1f}.")
-    good = sum(s >= 0.5 for s in chosen_scores)
-    print(f"- Chosen probes with mutation score >= 0.50: {good} of {len(chosen_scores)} rules "
-          f"(median score {sorted(chosen_scores)[len(chosen_scores) // 2]:.2f}).")
-    print("\nReading (corrected after seeing the data): the expected 'false assurance' pattern does not appear. "
-          "No missed harmful residue occurred while the chosen probe's mutation score looked adequate (>= 0.50). "
-          "Instead mutation score was pessimistic: most chosen probes scored low (median above) yet caught most real "
-          "failures, because subtle mutants (hedges, weakened modals) are rarely detected and pull the score down. "
-          "So here mutation score understated how adequate the probes were. "
-          "Exploratory: one model, direct probes, selection and evaluation share probes.")
+    def wmed(key):
+        vals = sorted((row[key], row["w"]) for row in rows)
+        acc, half = 0.0, sum(w for _, w in vals) / 2
+        for v, w in vals:
+            acc += w
+            if acc >= half:
+                return v
+    missed = sum(r["missed"] * r["w"] for r in rows)
+    total = sum(r["total"] * r["w"] for r in rows)
+    print("# Mutation score vs real-fault detection (pilot v3, k = 1, exploratory)\n")
+    print(f"Detection with one probe per rule (the paper's selection code): mutation-guided "
+          f"{sel['all_mutants']['detection']:.0%}, deletion-guided {sel['rule_absent']['detection']:.0%}, "
+          f"random {sel['random']['detection']:.0%}.\n")
+    print("| Mutation score of the chosen probe | Median | Share >= 0.5 |")
+    print("|---|---|---|")
+    for key, label in [("score_detectable", "detectable mutants only (paper's definition)"), ("score_all", "all mutants")]:
+        share = sum(r["w"] for r in rows if r[key] >= 0.5) / sum(r["w"] for r in rows)
+        print(f"| {label} | {wmed(key):.2f} | {share:.0%} |")
+    for key, label in [("score_detectable", "detectable"), ("score_all", "all")]:
+        hi = sum(r["missed"] * r["w"] for r in rows if r[key] >= 0.5)
+        print(f"\n- Expected harmful residues missed: {missed:.1f} of {total:.0f}; of those, while the score "
+              f"({label} denominator) was >= 0.5: {hi:.1f}.", end="")
+    print("\n\nReading: report both denominators. The threshold 0.5 is a convention, not a validated adequacy level, and "
+          "mutation score and real-fault detection measure different quantities, so a gap between them is not by itself "
+          "under- or over-confidence.")
 
 
 if __name__ == "__main__":
