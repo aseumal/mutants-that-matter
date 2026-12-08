@@ -243,3 +243,6 @@ Q1 artifact package, after TARA, in order:
 5. **Artifact badge section** in the README (ACM Available / Functional / Reusable, and why not Reproduced).
 6. Later, after confirmatory results on 2+ model families: a **public results page** comparing models (ArchBench-style
    leaderboard) as the adoption channel in the theory of change.
+- **Separate reframed paper version (2026-12-08):** `paper/main_v2_reframed.tex` / `.pdf` ("When Do Mutants Matter?"):
+  new title, abstract, contributions, and Section 6 "Update, 8 December 2026" with this week's exploratory runs.
+  `paper/main.tex` (manuscript of record) and `refs.bib` are unchanged; v2 uses `refs_v2.bib` (adds ARCBench).
