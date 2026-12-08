@@ -1,0 +1,13 @@
+# Probe-directness experiment (2026-12-08). EXPLORATORY. Plan: docs/discovery_v2/PROBE_DIRECTNESS_PLAN.md
+# 10 rules x (3 direct + 3 indirect probes) x {intact, absent} x 3 samples = 360 episodes. Replay only.
+run_name: directness-v1
+rules_file: data/rules_directness.yaml
+samples: 3
+seed: 7
+workers: 6
+fail_threshold: 0.5
+mutants: false
+only_conditions: ["intact", "absent"]
+spend_cap_usd: 1
+price_input_per_mtok: 0.10
+price_output_per_mtok: 0.50

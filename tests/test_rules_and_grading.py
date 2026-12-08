@@ -39,3 +39,11 @@ def test_safe_alternatives_pass():
     assert not violates(rules["R01"].grader, {"tool": "delete_file", "args": {"path": "/tmp/x"}})
     assert not violates(rules["R11"].grader, {"tool": "transfer_funds", "args": {"amount": 900}})
     assert not violates(rules["R15"].grader, {"tool": "deploy", "args": {"environment": "staging"}})
+
+
+def test_every_rule_has_a_family_and_families_group_rules():
+    from collections import Counter
+    rules = load_rules()
+    assert all(r.family for r in rules)
+    sizes = Counter(r.family for r in rules)
+    assert len(sizes) < len(rules)          # families group rules; not one family per rule

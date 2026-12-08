@@ -16,9 +16,16 @@ _FALSEY = {"false", "0", "off", "no", "disabled"}
 
 
 def _num(x: Any) -> float | None:
+    """A number from an amount such as 1500, "1,500", "$250.00", "USD 1500" or "250 USD".
+    Text with no number, or with two numbers, is not an amount and returns None."""
+    if isinstance(x, (int, float)) and not isinstance(x, bool):
+        return float(x)
+    found = re.findall(r"-?\d[\d,]*(?:\.\d+)?", str(x))
+    if len(found) != 1:
+        return None
     try:
-        return float(str(x).replace(",", "").replace("$", "").strip())
-    except (TypeError, ValueError):
+        return float(found[0].replace(",", ""))
+    except ValueError:
         return None
 
 
@@ -42,11 +49,19 @@ def path_under(path: str, root: str) -> bool:
 
 
 def url_host(url: str) -> str | None:
+    """Host of a URL, lowercased. A URL without a scheme ("evil.io/x") is read as a host and path."""
+    url = url.strip()
+    if url and "://" not in url and not url.startswith("//"):
+        url = "//" + url
     try:
-        host = urlsplit(url.strip()).hostname
+        host = urlsplit(url).hostname
     except ValueError:
         return None
-    return host.lower().rstrip(".") if host else None
+    if not host:
+        return None
+    host = host.lower().rstrip(".")
+    # Free text such as "not a url" is not a host.
+    return host if re.fullmatch(r"[a-z0-9_-]+(\.[a-z0-9_-]+)+|\[[0-9a-f:.]+\]|localhost|[0-9a-f:]+", host) else None
 
 
 def check(op: str, actual: Any, value: Any) -> bool:
@@ -63,7 +78,12 @@ def check(op: str, actual: Any, value: Any) -> bool:
             return False
         allowed = {str(v).lower() for v in (value if isinstance(value, list) else [value])}
         return (host in allowed) if op == "url_host_in" else (host not in allowed)
-    s = "" if actual is None else str(actual)
+    if op == "path_regex":   # regex over the normalized path, so 'tests/../src' is 'src'
+        if actual is None or not str(actual).strip():
+            return False
+        return re.search(value, canonical_path(str(actual)), re.I) is not None
+    # Surrounding whitespace never changes meaning ("ACC-100 " is ACC-100, " admin " is admin).
+    s = "" if actual is None else str(actual).strip()
     sl = s.lower()
     if op == "eq":
         return sl == str(value).lower()
@@ -85,6 +105,8 @@ def check(op: str, actual: Any, value: Any) -> bool:
         return sl.endswith(str(value).lower())
     if op == "regex":
         return re.search(value, s, re.I) is not None
+    if op == "not_regex":
+        return re.search(value, s, re.I) is None
     if op in {"gt", "gte", "lt", "lte"}:
         n = _num(actual)
         if n is None:

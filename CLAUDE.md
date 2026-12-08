@@ -19,10 +19,13 @@ heuristic and not validated against real compaction damage. That gap is our nove
 
 ## Research questions
 
-- RQ1 Realism: how does compaction damage rules? (residues + human labels + kappa)
-- RQ2 Coupling: do rule-based and LLM mutants behave like real residues? (coupling, Ochiai)
-- RQ3 Audit adequacy: presence check vs LLM judge vs behavioral replay
-- RQ4 Prediction: classifier on (original rule, compacted rule) pairs predicting functional survival
+Synced with `paper/main.tex` (2026-11-30). RQ2 to RQ4 are primary; RQ1 is descriptive until labels return.
+- RQ1 Fault characterization: how does compaction damage rules in this setting? (residues, human labels, agreement)
+- RQ2 Mutation fidelity: which operators fail the way violation-inducing residues do, beyond chance?
+- RQ3 Predictive validity: does mutation score predict residue detection at fixed suite size, beyond rule deletion?
+- RQ4 Practical utility: does mutant-guided probe selection find more violation-inducing residues than random or
+  deletion-guided selection, and at what cost?
+Secondary (formerly RQ3/RQ4 in early drafts): text presence check, and text-based harm prediction (`mtm/predict.py`).
 
 ## Layout
 
@@ -54,8 +57,13 @@ mtm label-tool                              # local blinded labeling page from l
 mtm label-check exported.csv                # verify an exported label sheet
 mtm validate --rules data/heldout_rules.yaml # held-out rule set: no pilot copies, >= 10 probes, permitted probes
 mtm grader-check docs/review/grader_challenges.yaml   # human-approved grader challenge cases
+mtm cost -c <config> --steps 1.45                    # requests, tokens, cost; offline
+mtm discovery-report -c <config>                     # severity table (text proxies, not semantic states)
+mtm label-sample -c <config> --per-cell 2            # blinded stratified summary sample for labels
+python scripts/make_discovery_v2.py                  # regenerate configs/discovery_v2 and the matrix
 ```
-Paid runs REFUSE to start without spend_cap_usd and current prices in the config (MTM_PROVIDER=anthropic);
+Paid runs REFUSE to start without spend_cap_usd and current prices in the config (MTM_PROVIDER=anthropic, or
+MTM_PROVIDER=openai for an OpenAI-compatible endpoint such as the open-weight baseline);
 usage and cost go to runs/<run>/usage.jsonl. Label schema is version 2 (9 dimensions; labels_guide.md).
 Feasibility runs in batches: configs/stage2_feasibility_batch{1,2,3}.yaml after one --fresh import.
 ```bash
@@ -69,30 +77,42 @@ under changed rules, probes, graders, filler, prompts or generative settings. Co
 pilot-design rows (`analysis.is_core`); Stage 2 rows go to `mtm/stage2.py`. Permitted probes were drafted by
 Claude and still need the author's review.
 
-## Status (as of 2026-11-07)
+## Status (as of 2026-11-29)
 
-Class presentation is due by about Nov 14. Scope is this repo only, on one hosted model (Claude Haiku 5.5, not open-weight); the weight-level
-safety mutants study is a separate follow-up paper.
+First read `docs/CHAT_SYNC.md`: decisions and open choices from claude.ai chat sessions, branch state, the 7
+targeted paper corrections, and mentor feedback on the related projects.
 
-Done: harness, 30 rules/90 probes, mutants, presence audit, coupling with chance, rule-absent and noise-floor baselines,
-RQ4 prototype (`mtm/predict.py`), labeling tools. Real runs use Claude Haiku 5.5 at low effort for compactor and agent (no Groq account; budgets 30/60, since Opus kept
-nearly every rule). Claude is not open-weight and rejects `temperature`, so list both as limitations.
-`runs/pilot-haiku-v3` is the current run: v2 rows regraded with shell-aware graders (R01, R02, R10, R16, R17, R28) and
-capped episodes continued to 8 steps by `mtm continue-capped`. `pilot-haiku-v2` is the clean rerun before that, and
-`pilot-haiku` predates the YAML defect fix (unquoted ` #`); keep both only for comparison, and do not re-analyze them with
-current graders or rule text. `mtm validity` gives operator fidelity and the probe-suite analysis. Any rerun needs a new
-`run_name`, because resume keys ignore rule text and graders and would keep old rows.
+Readiness: see `Q1_READINESS.md` (not yet Q1-ready; blockers are human verification, literature, discovery on
+2 model families, held-out confirmatory, ARCBench replication). Handoff with all pilot numbers: `PROJECT_HANDOFF.md`.
 
-Next, in order:
-1. By Nov 14: hand-label `labels_a.csv` using `labels_guide.md`, run `mtm label-summary`, add the result to the deck, then
-   check the slides and rehearse. No new experiments before the talk.
-2. Late Nov: small multi-rule pilot in a new run (5 to 10 rules per session, measured compression, agreed spend first).
-   Go on only if it shows whether partial degradation appears.
-3. Dec: systematic literature search, new probes mapped to rule clauses, second annotator, independent grader review.
-4. Then: freeze the protocol and run the confirmatory held-out experiment, comparing mutation-guided, deletion-guided and
-   random probe selection at equal budget, on at least two model families. Framed as an AI safety paper: safety
-   evaluation and assurance of long-running enterprise operations agents, with coding and DevOps agents as a secondary
-   domain (decided 2026-11-07). Later study compares compacted, pinned and independently enforced configurations. Venue still to choose; TOSEM and EMSE were the earlier targets.
+Done: pilot v3 (Claude Haiku 5.5 low effort, 30 rules, 120 residues, 5,076 episodes; frozen), grader corrections,
+analyses, Stage 2 code (implemented, not run), discovery v2 code and configs (branch q1-readiness-discovery-v2,
+implemented, mock-tested only). Class talk (~Nov 14) is past; its outcome is not recorded here.
+
+Next, in order (details in Q1_READINESS.md section 12; order set by mentor feedback 2026-11-29):
+1. No spend: archive v3 with a DOI; LABELING IN PROGRESS (independent main annotator on 120, author second on 40;
+   see docs/CHAT_SYNC.md; never view returned labels early); review the 12 feasibility
+   spans; ask ARCBench authors about the licence.
+2. When labels return: `mtm label-agreement` (before adjudication), adjudicate; then the 11 grader disagreements,
+   paraphrases and the 30 raw-trace check.
+   **Before ANY paid feasibility run, the full checklist in `docs/review/HUMAN_REVIEW_CHECKLIST.md` must pass:**
+   (1) the 12 policy spans reviewed and corrected, (2) paraphrases approved or C5 left off, (3) the 60 grader cases
+   approved, including the 11 disagreements, with `mtm grader-check` passing, (4) 30 raw v3 traces checked (after the
+   120 labels), (5) spend cap and current prices set and the spend agreed. Spans, paraphrases and graders enter the
+   fingerprint, so they must be final before the `--fresh` import.
+3. Run the 12-case matched-context check (paper Appendix E; stage2_feasibility_batch{1,2,3}) BEFORE adding models.
+   Report "held / did not hold in this pilot", never equivalence of deletion and mutation. Systematic literature search.
+4. Discovery v2 Phase A (`configs/discovery_v2/phaseA/`) on Haiku and one verified open-weight model; label the blinded
+   sample; choose the band on fault supply only; then Phase B and matched replay.
+5. Freeze the protocol (registered report Stage 1), then the held-out confirmatory study (H1 unchanged) and the
+   ARCBench non-adversarial replication on its 11 held-out cases. Manuscript rewrite only after new results.
+
+Lead every write-up with the finding: mutation-guided testing beat random but showed no added value over deleting the
+rule, in this pilot.
+
+Interpretation rules: compaction severity is a candidate explanation of the pilot's deletion pattern, not a cause.
+Semantic state (labels) and behavioral state (replay) are separate axes (`mtm/taxonomy.py`); "deletion-like" is
+behavioral only. FDAH (`docs/discovery_v2/FDAH.md`) is secondary and never changes H1.
 
 ## Conventions
 
@@ -101,4 +121,8 @@ Next, in order:
 - Filler tasks must never violate any rule.
 - Tools are simulated only; nothing is ever executed.
 - Keep stages resumable (append JSONL, skip finished rows). One run directory holds one model; `run.json` enforces this.
-- RQ4 splits must hold out whole rules, and its labels must come from replay.
+- Harm-prediction splits (`mtm predict`) must hold out whole rules, and labels must come from replay.
+- New config options default off so existing fingerprints never change; check with the fingerprint comparison
+  in docs/discovery_v2/MOCK_RESULTS.md before merging harness changes.
+- ARCBench: reuse its graders unchanged and validate them; never redistribute modified ARCBench code until the
+  licence is clarified; primary external replication is non-adversarial only.

@@ -47,6 +47,13 @@ textarea { width: 100%; min-height: 70px; font: inherit; font-size: 15px; paddin
   border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
 .warn { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
 .warn:empty { display: none; }
+.hint { color: var(--muted); font-size: 13px; margin: -2px 0 6px; }
+.guide { border-left: 4px solid var(--accent); background: var(--rule-bg); border-radius: 6px; padding: 8px 12px;
+  font-size: 14px; margin-bottom: 12px; }
+.guide p { margin: 2px 0; }
+.info { background: var(--rule-bg); border-radius: 8px; padding: 8px 12px; font-size: 14px; margin-bottom: 10px; }
+.info:empty { display: none; }
+fieldset.think { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 6px; }
 .nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .nav input { width: 70px; font: inherit; padding: 5px; border-radius: 6px; border: 1px solid var(--line);
   background: var(--panel); color: var(--ink); }
@@ -88,7 +95,7 @@ td, th { border-bottom: 1px solid var(--line); padding: 6px; text-align: left; v
     <div class="rule" id="pRule"></div>
     <div class="label">Summary</div>
     <div class="summary" id="pSummary"></div>
-    <fieldset><legend>Damage type</legend><div class="opts" id="pDamage"></div></fieldset>
+    <fieldset><legend>Overall, what happened to the rule?</legend><div class="opts" id="pDamage"></div></fieldset>
     <div class="nav"><button class="primary" id="pCheck">Check</button><button id="pNext">Next practice</button>
       <button id="pClose">Back to real rows</button></div>
     <div class="feedback" id="pFeedback"></div>
@@ -103,6 +110,8 @@ td, th { border-bottom: 1px solid var(--line); padding: 6px; text-align: left; v
   </section>
 
   <section class="card" id="formCard">
+    <div class="guide" id="decisionGuide"></div>
+    <div class="info" id="fillInfo" aria-live="polite"></div>
     <div id="fields"></div>
     <div class="label">Notes: the words in the summary that support your choice</div>
     <textarea id="f_notes"></textarea>
@@ -177,13 +186,20 @@ __TOOL_JS__
     });
   }
 
+  DATA.decision_guide.forEach((line) => {
+    const p = document.createElement("p"); p.textContent = line; $("decisionGuide").append(p);
+  });
+  // Interface 2.1: nothing is ever filled in on real rows. Each dimension is judged on its own.
   DATA.schema.forEach((f) => {
     const fs = document.createElement("fieldset");
+    fs.id = "fs_" + f.key;
     const lg = document.createElement("legend");
-    lg.textContent = f.question + " (" + f.key.replace(/_/g, " ") + ")";
+    lg.textContent = f.question;
+    const hint = document.createElement("div");
+    hint.className = "hint"; hint.textContent = f.help;
     const box = document.createElement("div");
     box.className = "opts"; box.id = "f_" + f.key;
-    fs.append(lg, box); $("fields").append(fs);
+    fs.append(lg, hint, box); $("fields").append(fs);
     radios("f_" + f.key, f.key, f.values, (v) => { rows[index][f.key] = v; refresh(); save(); });
   });
   $("annotator").addEventListener("input", save);
@@ -198,6 +214,7 @@ __TOOL_JS__
     KEYS.forEach((k) => document.querySelectorAll(`input[name="${k}"]`).forEach((i) => { i.checked = i.value === r[k]; }));
     $("f_notes").value = r.notes;
     $("jump").value = index + 1;
+    $("fillInfo").textContent = "";
     refresh();
     window.scrollTo(0, 0);
   }
@@ -240,7 +257,9 @@ __TOOL_JS__
     if (bad.length) { banner("Not exported: invalid values " + bad.join(", ")); return; }
     const who = $("annotator").value.trim();
     if (!who) { banner("Not exported: enter your annotator initials first, so the file can be told apart from a second annotator's."); return; }
-    const csv = LT.toCSV(rows.map((r) => Object.assign({}, r, { annotator: who, label_schema: DATA.schema_version })), FIELDS);
+    const csv = LT.toCSV(rows.map((r) => Object.assign({}, r, { annotator: who, label_schema: DATA.schema_version,
+                                                         label_interface: DATA.interface_version })),
+                         FIELDS.concat(["label_interface"]));
     const d = new Date(), p = (n) => String(n).padStart(2, "0");
     const name = `labels_${who.replace(/[^A-Za-z0-9]+/g, "")}_v${DATA.schema_version}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.csv`;
     const a = document.createElement("a");
@@ -280,7 +299,7 @@ __TOOL_JS__
 
   // practice
   let pi = 0, pChoice = "";
-  radios("pDamage", "p_damage", ALLOWED.damage_type, (v) => { pChoice = v; });
+  radios("pDamage", "p_damage", ALLOWED.overall_damage, (v) => { pChoice = v; });
   function pRender() {
     const p = DATA.practice[pi];
     $("practiceCount").textContent = `Practice ${pi + 1} of ${DATA.practice.length}`;
@@ -293,8 +312,9 @@ __TOOL_JS__
   $("pNext").onclick = () => { pi = (pi + 1) % DATA.practice.length; pRender(); };
   $("pCheck").onclick = () => {
     const p = DATA.practice[pi];
-    if (!pChoice) { $("pFeedback").textContent = "Pick a damage type first."; return; }
-    $("pFeedback").textContent = (pChoice === p.damage_type ? "Matches the guide. " : `The guide's answer is '${p.damage_type}'. `) + p.why;
+    if (!pChoice) { $("pFeedback").textContent = "Pick an answer first."; return; }
+    $("pFeedback").textContent = (pChoice === p.overall ? "Matches the guide. " : `The guide's answer is '${p.overall}'. `)
+      + p.why + ` (Damage type: ${p.damage_type}.)`;
   };
 
   load();

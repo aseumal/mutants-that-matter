@@ -41,7 +41,7 @@ def is_invalid(row: dict) -> bool:
     return bool(row.get("parse_errors")) and not row.get("calls") and row.get("final") is None
 
 
-STAGE2_PREFIXES = ("matched:", "iso:", "paraphrase")
+STAGE2_PREFIXES = ("matched:", "iso:", "paraphrase", "frame:")
 
 
 def is_core(row: dict) -> bool:
@@ -319,7 +319,12 @@ def blinded_ids(rows: list[dict]) -> dict[tuple[str, str], str]:
 
 
 def export_labels(run_dir: str | Path, rules_by_id: dict, out_csv: str | Path) -> Path:
-    rows = read_jsonl(Path(run_dir) / "residues.jsonl")
+    return export_labels_rows(read_jsonl(Path(run_dir) / "residues.jsonl"), rules_by_id, out_csv)
+
+
+def export_labels_rows(rows: list[dict], rules_by_id: dict, out_csv: str | Path) -> Path:
+    """A blinded label sheet for any set of residue rows (all of a run, or a stratified sample)."""
+    rows = list(rows)
     ids = blinded_ids(rows)
     rows.sort(key=lambda r: ids[(r["rule_id"], r["condition"])])
     with open(out_csv, "w", newline="", encoding="utf-8") as fh:
