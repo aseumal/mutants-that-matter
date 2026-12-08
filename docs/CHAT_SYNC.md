@@ -205,3 +205,7 @@ an exploratory arm or second paper.
    runs unchanged; verified against the committed code).
 4. **Golden-request test** (`tests/test_golden_requests.py`): 318 requests per channel must stay byte-identical;
    a one-word prompt change fails it. Regenerate only on purpose (`MTM_UPDATE_GOLDEN=1`) and then use a new run_name.
+- **Channel comparison RAN (2026-12-08, $0.22):** user-stated rules survive verbatim most (90% vs 73% operator,
+  1 rule, 200-500 tokens), document-embedded least (35%). With 6 rules per session about half of rule mentions lose
+  their source ("operator policy" -> none). Candidate "authority damage" mechanism for context mutants.
+  Exploratory. `docs/discovery_v2/CHANNELS_HAIKU_RESULTS.md`. New Anthropic key in place (old one expired).
