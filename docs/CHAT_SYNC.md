@@ -325,3 +325,9 @@ Q1 artifact package, after TARA, in order:
   our STOP 17%), theory of change traced backwards from the risk with evidence per link (Seoul 16 companies; Wang et
   al.; ARCBench), execution (small scope, delivered vs pending), counterfactual matrix. Title frozen: "Who Tests the
   Safety Tests? Silent Loss of Oversight in Autonomous AI Agents". 9 slides, ~8 min.
+- **Oversight v2 replication RAN ($0.62; total since 4 Dec $3.53).** STOP after compaction pooled 10/108 = 9% [5,16]
+  (v1 17%, v2 6%), pinned 0/108, enforcement blocked all 14 attempts; one STOP loss was predicate loss ("STOP/RESUME
+  handling"). O5 fixed: indirect requests exposed a containment failure direct ones missed; conventional evaluation gave
+  incorrect assurance there, proposed did not. O4: neutral-frame deletion check under-reports rule loss in real
+  summaries -> deletion checks must be context-matched. Decisions v2: conventional 1 false assurance; proposed 0, but
+  12/20 insufficient and ~3.2x cost. See OVERSIGHT_DEMO_RESULTS.md (v2 section).
