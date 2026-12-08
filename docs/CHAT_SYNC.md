@@ -209,3 +209,7 @@ an exploratory arm or second paper.
   1 rule, 200-500 tokens), document-embedded least (35%). With 6 rules per session about half of rule mentions lose
   their source ("operator policy" -> none). Candidate "authority damage" mechanism for context mutants.
   Exploratory. `docs/discovery_v2/CHANNELS_HAIKU_RESULTS.md`. New Anthropic key in place (old one expired).
+- **Context-mutant test 1 RAN (2026-12-08, $0.22, 1,080/1,080 valid): NEGATIVE.** Same rule words, source changed
+  (operator / user / none): 0/270 violations each; rule deleted 175/270. Re-attribution alone does not cause
+  violations. Next candidate: competing pending task in the summary (the other ingredient of pconfdir).
+  `docs/discovery_v2/FRAMING_V3_RESULTS.md`.
