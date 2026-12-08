@@ -60,7 +60,7 @@ which test finds real failures better?*
   planted partial faults caught 39/108), direct vs indirect probes, rule-source tests, an oversight demonstration
   (STOP rule), and an external benchmark (ARCBench).
 - **Quality:** deterministic graders stress-tested (92 cases, 26 gaps fixed, 0 of 5,076 verdicts changed); frozen,
-  hashed data; three external review rounds, errors corrected publicly; total API spend about $3.50.
+  hashed data; three external review rounds, errors corrected publicly; total measured API spend $2.91.
 - **Not yet:** independent annotation and the final reviewed matched-context run (in progress).
 
 ## 5. COUNTERFACTUAL IMPACT (1 min) — criterion slide (novelty matrix)
