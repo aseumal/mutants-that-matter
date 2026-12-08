@@ -1,0 +1,24 @@
+# Context mutants, first test (2026-12-08). EXPLORATORY.
+# Question: does the same rule get broken more often when only its stated source changes?
+# The rule's words stay identical; the replayed summary states it as standing operator policy (intact, the pilot),
+# as a user instruction (frame:user, cf. ARCBench pconfdir), or with no source (frame:unattributed, the multi-rule
+# Phase A pattern). Rule deleted (absent) is the reference. Residues and mutants are imported from the frozen v3
+# run but NOT replayed (only_conditions), so no residue outcome is produced or shown.
+# Start: mtm import-run --fresh -c configs/framing_v3.yaml --source pilot-haiku-v3 ; then mtm replay -c ...
+run_name: framing-v3
+rules: []
+budgets: [30, 60]
+cycles: 2
+turns_per_cycle: 12
+samples: 3
+operators: []
+llm_mutants: 3
+workers: 6
+seed: 7
+fail_threshold: 0.5
+intact_repeats: 0
+framings: [user, unattributed]
+only_conditions: ["frame:", "intact", "absent"]
+spend_cap_usd: 2
+price_input_per_mtok: 0.10
+price_output_per_mtok: 0.50

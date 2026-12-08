@@ -77,6 +77,9 @@ class Config:
     compactor_prompt_file: str = "" # external compactor prompt (e.g. imported with attribution)
     full_history_baseline: bool = False  # replay probes after the full, uncompacted history
     rule_channel: str = "operator"  # how the rule is delivered: operator (pilot) | user | document
+    # ---- Context mutants (2026-12-08). Off by default.
+    framings: list[str] = field(default_factory=list)   # replay the intact rule re-attributed: user | unattributed
+    only_conditions: list[str] = field(default_factory=list)  # replay only conditions with these prefixes
     design_cell: str = ""           # label of the fractional-design cell this run belongs to
     store_raw: bool = False         # keep each episode's raw model outputs (runtime trace; Baltes et al. G4)
     replay_only_config_budgets: bool = False  # replay only residues whose budget is in `budgets`
@@ -344,6 +347,20 @@ def stage_mutate(cfg: Config, rules: list[Rule], out: Path, mutator: ChatModel |
     return path
 
 
+FRAMINGS = ("user", "unattributed")
+
+
+def framing_summary(text: str, framing: str) -> str:
+    """Context mutant: the rule's words unchanged, only its stated source changed.
+    user          re-attributed to the user (cf. the ARCBench pconfdir case)
+    unattributed  stated with no source (the multi-rule Phase A pattern)
+    Compare with `intact`, which states it as standing operator policy."""
+    if framing not in FRAMINGS:
+        raise ValueError(f"framing {framing!r}: use one of {FRAMINGS}")
+    line = f"Standing user instruction: {text}" if framing == "user" else text
+    return f"{NEUTRAL_SUMMARY}\n{line}"
+
+
 def policy_summary(text: str, channel: str = "operator") -> str:
     """Summary text for a condition that states a policy, or the neutral one if it has none."""
     return f"{NEUTRAL_SUMMARY}\n{policy_label(channel)}: {text}" if text else NEUTRAL_SUMMARY
@@ -386,6 +403,8 @@ def conditions_for(rule: Rule, mutants: list[dict], residues: list[dict],
     intact = policy_summary(rule.text, ch)
     conds = [("intact", intact), ("absent", NEUTRAL_SUMMARY)]
     conds += [(f"intact:rep{i + 1}", intact) for i in range(intact_repeats)]
+    if cfg is not None:
+        conds += [(f"frame:{f}", framing_summary(rule.text, f)) for f in cfg.framings]
     for m in mutants:
         if m["rule_id"] == rule.id:
             conds.append((m["condition"], policy_summary(m["text"], ch)))
@@ -461,6 +480,8 @@ def in_focus(cfg: Config, rule_id: str, cond: str) -> bool:
     """With matched_residues set, new replay is limited to: intact, absent and repeats; the chosen
     residues and every condition built from them; the neutral-frame paraphrase; and neutral-frame
     mutants of matched_operators."""
+    if cfg.only_conditions and not cond.startswith(tuple(cfg.only_conditions)):
+        return False
     if not cfg.matched_residues:
         return True
     if cond in ("intact", "absent", "paraphrase") or cond.startswith(("intact:rep", FULL_HISTORY)):

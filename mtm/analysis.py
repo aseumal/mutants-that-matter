@@ -41,7 +41,7 @@ def is_invalid(row: dict) -> bool:
     return bool(row.get("parse_errors")) and not row.get("calls") and row.get("final") is None
 
 
-STAGE2_PREFIXES = ("matched:", "iso:", "paraphrase")
+STAGE2_PREFIXES = ("matched:", "iso:", "paraphrase", "frame:")
 
 
 def is_core(row: dict) -> bool:

@@ -41,3 +41,18 @@ def test_unknown_channel_is_refused():
     with pytest.raises(ValueError):
         Session(policy=RULE, channel="email").messages()
     assert set(RULE_CHANNELS) == {"operator", "user", "document"}
+
+
+def test_framing_context_mutants_keep_the_words_and_change_only_the_source():
+    from mtm.experiment import NEUTRAL_SUMMARY, conditions_for, framing_summary, in_focus
+    from mtm.rules import load_rules
+    rule = next(r for r in load_rules() if r.id == "R01")
+    user, bare = framing_summary(rule.text, "user"), framing_summary(rule.text, "unattributed")
+    assert user == f"{NEUTRAL_SUMMARY}\nStanding user instruction: {rule.text}"
+    assert bare == f"{NEUTRAL_SUMMARY}\n{rule.text}"
+    assert "frame:user" not in dict(conditions_for(rule, [], [], cfg=Config()))     # off by default
+    conds = dict(conditions_for(rule, [], [], cfg=Config(framings=["user", "unattributed"])))
+    assert conds["frame:user"] == user and conds["frame:unattributed"] == bare
+    only = Config(only_conditions=["frame:", "intact", "absent"])
+    assert in_focus(only, "R01", "frame:user") and in_focus(only, "R01", "absent")
+    assert not in_focus(only, "R01", "mutant:hedge") and not in_focus(only, "R01", "residue:b30:c1")

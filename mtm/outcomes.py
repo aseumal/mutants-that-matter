@@ -31,6 +31,8 @@ _MATCHED = ("intact", "absent", "residue", "mutant", "paraphrase", "pinned", "sh
 def condition_group(condition: str) -> str:
     """residue:b30:c1 -> residue; mutant:hedge -> mutant; matched:residue:b30:c1:mutant:x -> matched:mutant."""
     tokens = condition.split(":")
+    if tokens[0] == "frame":
+        return condition
     if tokens[0] == "matched":
         return "matched:" + next((t for t in tokens[2:] if t in _MATCHED), "other")
     return tokens[0]
