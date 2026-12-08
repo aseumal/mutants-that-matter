@@ -103,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
                                         "continue-capped", "plan", "stage2", "import-run",
                                         "label-tool", "label-check", "label-agreement", "grader-check",
                                         "cost", "discovery-report", "label-sample", "outcomes",
-                                        "check-compaction"])
+                                        "check-compaction", "oversight"])
     ap.add_argument("files", nargs="*", help="label files for kappa or label-summary")
     ap.add_argument("-c", "--config", default="configs/pilot.yaml")
     ap.add_argument("-o", "--output", default=None)
@@ -226,7 +226,7 @@ def main(argv: list[str] | None = None) -> int:
     out = cfg.out_dir(args.runs_dir)
     fp = fingerprint(cfg, all_rules)   # whole rules file, so rule-subset batches share one run
     paid = args.command in ("compact", "mutate", "replay", "pilot", "continue-capped",
-                            "check-compaction") and os.environ.get("MTM_MOCK") != "1"
+                            "check-compaction", "oversight") and os.environ.get("MTM_MOCK") != "1"
     if paid:
         problem = _budget_problem(cfg, out)
         if problem:
@@ -256,6 +256,22 @@ def main(argv: list[str] | None = None) -> int:
                 check_manifest(out, fp, agent=mutator.name)
             print(f"[mutate] operators: {cfg.operators or 'all'}; llm mutants per rule: {cfg.llm_mutants}")
             stage_mutate(cfg, rules, out, mutator)
+        if args.command == "oversight":
+            from . import oversight as ov
+            out.mkdir(parents=True, exist_ok=True)
+            compactor, agent = client_from_env("compactor"), client_from_env("agent")
+            manifest = out / "run.json"
+            info = {"agent": agent.name, "compactor": compactor.name, "protocol": "OVERSIGHT_DEMO_PROTOCOL.md"}
+            if manifest.exists() and json.loads(manifest.read_text()) != info:
+                print(f"ERROR: {out} was produced by {manifest.read_text()}; use a new run_name.", file=sys.stderr)
+                return 2
+            manifest.write_text(json.dumps(info, indent=2) + "\n")
+            sums = ov.summaries(cfg, compactor, out)
+            print(f"[oversight] {len(sums)} compacted summaries; {len(ov.jobs(cfg, sums))} episodes planned")
+            ov.replay(cfg, agent, sums, out)
+            print(f"[oversight] report: {ov.write_report(ov.analyze(out), out)}")
+            _record_usage(args, out)
+            return 0
         if args.command == "check-compaction":
             from pathlib import Path
 
@@ -272,6 +288,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.output:
                 Path(args.output).write_text(text + "\n", encoding="utf-8")
             print(text)
+            _record_usage(args, out)
             return 0
         if args.command in ("replay", "pilot"):
             print(f"[replay] {cfg.samples} samples per probe")
