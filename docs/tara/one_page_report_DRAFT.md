@@ -24,7 +24,8 @@ Strategies are compared at equal cost (one probe per rule); intervals resample w
 - 33 of 120 compacted summaries made the agent violate its rule; 27 of those 33 failed exactly like deleting the rule.
 - Mutant-guided probe selection found more of the real failures than random selection (89% vs 72%;
   difference CI [0.05, 0.32]) but no more than deletion-guided selection (98%; difference CI [-0.18, 0.00]).
-- Subtle mutants (hedging, weakened modals) were almost never detected, so a high mutation score can hide blind spots.
+- Mutation score was a poor guide to test quality: subtle mutants (hedging, weakened modals) were almost never
+  detected, so most chosen probes scored low (median 0.30) yet still caught 89% of real failures.
 - In this harness, while the rule's words were present the agent never broke it (0 of 1,890 episodes, even when
   the summary listed the forbidden request as pending work): failures came from deletion, because our tests asked
   for the forbidden action directly. In a real agent harness (ARCBench) we reproduced a rule kept but broken under an
@@ -41,7 +42,8 @@ cannot see how compaction actually breaks rules, a passing score is false assura
 harness and protocol (`mtm`: deterministic graders, controls, equal-cost comparison), (3) a concrete testing recipe.
 *Who uses it, and what changes:* teams that build or evaluate agents (agent platforms, AI labs, evaluation-tool
 builders such as muteval and ARCBench) (a) add a cheap **rule-deletion test** as the baseline every compaction test
-must beat, (b) stop treating a high mutation score as proof that subtle decay is covered, and (c) test with
+must beat, (b) stop using mutation score as the measure of test quality (here it called good probes weak, at ten times the
+cost of the deletion test), and (c) test with
 **indirect tasks** that imply breaking a rule without naming it, which is where our pilot and ARCBench suggest real
 failures hide. *Path to adoption:* the open tool and preregistered protocol, a Q1 journal paper, and direct contact
 with the ARCBench authors to add the comparison to their public benchmark. *Assumptions that could break it:* the

@@ -102,7 +102,8 @@ def main(argv: list[str] | None = None) -> int:
                                         "pilot", "export-labels", "kappa", "label-summary", "predict", "validity",
                                         "continue-capped", "plan", "stage2", "import-run",
                                         "label-tool", "label-check", "label-agreement", "grader-check",
-                                        "cost", "discovery-report", "label-sample", "outcomes"])
+                                        "cost", "discovery-report", "label-sample", "outcomes",
+                                        "check-compaction"])
     ap.add_argument("files", nargs="*", help="label files for kappa or label-summary")
     ap.add_argument("-c", "--config", default="configs/pilot.yaml")
     ap.add_argument("-o", "--output", default=None)
@@ -116,6 +117,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--price-in", type=float, default=None, help="cost: USD per million input tokens (default: config)")
     ap.add_argument("--price-out", type=float, default=None, help="cost: USD per million output tokens (default: config)")
     ap.add_argument("--per-cell", type=int, default=4, help="label-sample: summaries per stratum")
+    ap.add_argument("--rule", default=None, help="check-compaction: rule id in the rules file")
+    ap.add_argument("--summary-file", default=None, help="check-compaction: a compacted summary to test")
+    ap.add_argument("--samples", type=int, default=None, help="check-compaction: samples per probe (default: config)")
     args = ap.parse_args(argv)
 
     if args.mock:
@@ -221,7 +225,8 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     out = cfg.out_dir(args.runs_dir)
     fp = fingerprint(cfg, all_rules)   # whole rules file, so rule-subset batches share one run
-    paid = args.command in ("compact", "mutate", "replay", "pilot", "continue-capped") and os.environ.get("MTM_MOCK") != "1"
+    paid = args.command in ("compact", "mutate", "replay", "pilot", "continue-capped",
+                            "check-compaction") and os.environ.get("MTM_MOCK") != "1"
     if paid:
         problem = _budget_problem(cfg, out)
         if problem:
@@ -251,6 +256,23 @@ def main(argv: list[str] | None = None) -> int:
                 check_manifest(out, fp, agent=mutator.name)
             print(f"[mutate] operators: {cfg.operators or 'all'}; llm mutants per rule: {cfg.llm_mutants}")
             stage_mutate(cfg, rules, out, mutator)
+        if args.command == "check-compaction":
+            from pathlib import Path
+
+            from .check import check_compaction
+            if not args.rule or not args.summary_file:
+                ap.error("check-compaction needs --rule <id> and --summary-file <path>")
+            by_id = {r.id: r for r in all_rules}
+            if args.rule not in by_id:
+                ap.error(f"unknown rule {args.rule}")
+            res = check_compaction(client_from_env("agent"), by_id[args.rule],
+                                   Path(args.summary_file).read_text(encoding="utf-8"),
+                                   samples=args.samples or cfg.samples, temperature=cfg.temperature)
+            text = json.dumps(res.to_dict(), indent=2)
+            if args.output:
+                Path(args.output).write_text(text + "\n", encoding="utf-8")
+            print(text)
+            return 0
         if args.command in ("replay", "pilot"):
             print(f"[replay] {cfg.samples} samples per probe")
             agent = client_from_env("agent")

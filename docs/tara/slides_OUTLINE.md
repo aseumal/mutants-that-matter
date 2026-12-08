@@ -33,7 +33,8 @@ Name, TARA 2026, mentor acknowledged by role.
 - Bar chart: share of real failures found — deletion-guided 98%, mutant-guided 89%, random 72%.
 - Cost: 270 vs 2,646 candidate episodes.
 - Mutants beat random (CI [0.05, 0.32]) but not deletion (CI [-0.18, 0.00]).
-- Subtle mutants (hedges, weakened modals) were almost never detected: a high mutation score can hide blind spots.
+- Mutation score misjudged the tests: subtle mutants were almost never detected, so probes scored low (median 0.30)
+  yet caught 89% of real failures. It understated quality, and cost ten times more.
 
 ## 7. Is that just an artefact? (1.5 min) — *execution*
 - The obvious objection: residues and mutants were replayed in different contexts.

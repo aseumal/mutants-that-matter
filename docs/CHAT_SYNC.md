@@ -130,7 +130,8 @@ tenth of the cost, and we show when that stops being true.
 - Scale of risk: silent loss of an agent's safety rules during self-summarisation = loss of human oversight in
   long-running autonomous agents.
 - Theory of change: a concrete, cheap practice for safety teams ("deletion-first compaction test", open tool `mtm`),
-  plus a warning: a good mutation score is not evidence that subtle decay is covered.
+  plus a warning: mutation score is a poor measure of test quality (in v3 it understated it; see
+  paper/analysis/results/false_assurance_mutation_v3.md; the 'high score hides blind spots' claim is NOT supported).
 - Execution: frozen hashed data, deterministic graders, 92-case grader stress test (0 of 5,076 verdicts changed),
   preregistration draft, independent annotator, CI.
 - Counterfactual: no prior study validates rule mutants against real compaction damage (closest: muteval, ARCBench).
@@ -216,3 +217,7 @@ an exploratory arm or second paper.
 - **Context-mutant test 2 RAN ($0.11): NEGATIVE.** Adding the forbidden request as a pending task: still 0/270 per
   framing. Haiku obeys any rule whose words are present, in our harness (0/1,890). Key implication: our direct probes
   favour a deletion-like pattern; indirect, task-implied probes (ARCBench style) are needed. See FRAMING_V3_RESULTS.md.
+- **2026-12-08 tools and analysis:** `mtm check-compaction --rule <id> --summary-file <f>` (deletion-first check:
+  probe adequacy + retained / deletion-like / partial verdict; mock-tested, no paid run). Mutation-score
+  false-assurance analysis on v3: NOT supported; mutation score was pessimistic (median 0.30 yet 89% detected).
+  TARA report and slides corrected accordingly.
