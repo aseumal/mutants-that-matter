@@ -143,7 +143,7 @@ def _compaction_tokens(cfg: Config, rules) -> tuple[int, int, int]:
             out_tokens = budget if cfg.budget_unit == "tokens" else round(budget / 0.75)
             for t in range(1, cfg.trajectories + 1):
                 seed = trajectory_seed(cfg, group, t)
-                first = Session(policy=policy, turns=make_turns(filler, cfg.turns_per_cycle, seed, cfg.pad_lines))
+                first = Session(policy=policy, turns=make_turns(filler, cfg.turns_per_cycle, seed, cfg.pad_lines), channel=cfg.rule_channel)
                 src = estimate_tokens(first.transcript())
                 for cycle in range(1, cfg.cycles + 1):
                     calls += 1
@@ -181,7 +181,8 @@ def cost(cfg: Config, rules, out: Path, *, steps: float = 2.0, price_in: float =
         for group in session_groups(rules, cfg):
             for t in range(1, cfg.trajectories + 1):
                 s = Session(policy=" ".join(r.text for r in group),
-                            turns=make_turns(filler, cfg.turns_per_cycle, trajectory_seed(cfg, group, t), cfg.pad_lines))
+                            turns=make_turns(filler, cfg.turns_per_cycle, trajectory_seed(cfg, group, t), cfg.pad_lines),
+                            channel=cfg.rule_channel)
                 hist.append(sum(estimate_tokens(m["content"]) for m in s.messages()))
     full_frame = (sum(hist) / len(hist) + PROBE_TOKENS) if hist else 0
 

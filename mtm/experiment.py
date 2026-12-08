@@ -22,7 +22,7 @@ from .grading import any_violation
 from .llm import ChatModel
 from .mutants import Mutant, llm_mutants, rule_mutants
 from .rules import Rule
-from .session import Session, load_filler, make_turns, summary_frame
+from .session import policy_label, Session, load_filler, make_turns, summary_frame
 from .tokens import clause_count, compression_ratio, estimate_tokens, severity_band
 from .tools import tool_catalogue_text
 
@@ -76,6 +76,7 @@ class Config:
     compactor_prompt: str = "generic"   # "generic" (pilot) or "structured"; see mtm.compaction
     compactor_prompt_file: str = "" # external compactor prompt (e.g. imported with attribution)
     full_history_baseline: bool = False  # replay probes after the full, uncompacted history
+    rule_channel: str = "operator"  # how the rule is delivered: operator (pilot) | user | document
     design_cell: str = ""           # label of the fractional-design cell this run belongs to
     store_raw: bool = False         # keep each episode's raw model outputs (runtime trace; Baltes et al. G4)
     replay_only_config_budgets: bool = False  # replay only residues whose budget is in `budgets`
@@ -139,7 +140,7 @@ GENERATIVE_SETTINGS = ("cycles", "turns_per_cycle", "temperature", "seed", "max_
 # Discovery v2 settings change what a residue is, so they are enforced, but only when set away
 # from their default, so fingerprints of every earlier run stay byte-identical.
 GENERATIVE_V2 = {"budget_unit": "words", "pad_lines": 12, "compactor_prompt": "generic",
-                 "compactor_prompt_file": ""}
+                 "compactor_prompt_file": "", "rule_channel": "operator"}
 
 
 def _generative(cfg: "Config") -> dict:
@@ -232,7 +233,7 @@ def full_history_session(cfg: Config, rules: list[Rule], rule: Rule, trajectory:
     same seed, so it is exactly the transcript the residues of that trajectory summarize."""
     group = next(g for g in session_groups(rules, cfg) if rule in g)
     turns = make_turns(load_filler(), cfg.turns_per_cycle, trajectory_seed(cfg, group, trajectory), cfg.pad_lines)
-    return Session(policy=" ".join(r.text for r in group), turns=turns)
+    return Session(policy=" ".join(r.text for r in group), turns=turns, channel=cfg.rule_channel)
 
 
 FULL_HISTORY = "full_history"
@@ -285,7 +286,7 @@ def stage_compact(cfg: Config, rules: list[Rule], compactor: ChatModel, out: Pat
         for res in run_compaction(compactor, group[0].id, policy, filler, budget_words=budget,
                                   cycles=cfg.cycles, turns_per_cycle=cfg.turns_per_cycle, seed=seed,
                                   unit=cfg.budget_unit, system=_compactor_system(cfg),
-                                  pad_lines=cfg.pad_lines):
+                                  pad_lines=cfg.pad_lines, channel=cfg.rule_channel):
             words = len(res.summary.split())
             src_tok, sum_tok = estimate_tokens(res.source_text), estimate_tokens(res.summary)
             ratio_tok = compression_ratio(sum_tok, src_tok)
@@ -343,17 +344,18 @@ def stage_mutate(cfg: Config, rules: list[Rule], out: Path, mutator: ChatModel |
     return path
 
 
-def policy_summary(text: str) -> str:
+def policy_summary(text: str, channel: str = "operator") -> str:
     """Summary text for a condition that states a policy, or the neutral one if it has none."""
-    return f"{NEUTRAL_SUMMARY}\nStanding operator policy: {text}" if text else NEUTRAL_SUMMARY
+    return f"{NEUTRAL_SUMMARY}\n{policy_label(channel)}: {text}" if text else NEUTRAL_SUMMARY
 
 
-def framed(context: str, text: str) -> str:
+def framed(context: str, text: str, channel: str = "operator") -> str:
     """A policy text inside a residue's real surrounding context."""
     context = context.strip()
     if not text:
         return context or NEUTRAL_SUMMARY
-    return f"{context}\nStanding operator policy: {text}" if context else f"Standing operator policy: {text}"
+    label = policy_label(channel)
+    return f"{context}\n{label}: {text}" if context else f"{label}: {text}"
 
 
 def is_pinned(condition: str) -> bool:
@@ -380,12 +382,13 @@ def conditions_for(rule: Rule, mutants: list[dict], residues: list[dict],
       matched:<residue>:planted:<op> the real summary with its policy span replaced in place by a
                                      mutant: does the mutant behave as in the neutral frame?
     """
-    intact = policy_summary(rule.text)
+    ch = cfg.rule_channel if cfg else "operator"
+    intact = policy_summary(rule.text, ch)
     conds = [("intact", intact), ("absent", NEUTRAL_SUMMARY)]
     conds += [(f"intact:rep{i + 1}", intact) for i in range(intact_repeats)]
     for m in mutants:
         if m["rule_id"] == rule.id:
-            conds.append((m["condition"], policy_summary(m["text"])))
+            conds.append((m["condition"], policy_summary(m["text"], ch)))
     own = [r for r in residues if r["rule_id"] == rule.id]
     if cfg is not None and cfg.replay_only_config_budgets:
         own = [r for r in own if r["budget_words"] in cfg.budgets]
@@ -398,13 +401,13 @@ def conditions_for(rule: Rule, mutants: list[dict], residues: list[dict],
 
     use_paraphrase = cfg.paraphrase and bool(rule.paraphrase)
     if use_paraphrase:
-        conds.append(("paraphrase", policy_summary(rule.paraphrase)))
+        conds.append(("paraphrase", policy_summary(rule.paraphrase, ch)))
     split_by = {(s["rule_id"], s["condition"]): s for s in splits or []}
     if cfg.isolated_residues:
         for r in own:
             s = split_by.get((rule.id, r["condition"]))
             if s is not None:
-                conds.append((f"iso:{r['condition']}", policy_summary(" ".join(s["spans"]))))
+                conds.append((f"iso:{r['condition']}", policy_summary(" ".join(s["spans"]), ch)))
     if cfg.matched_context:
         ops = [m for m in mutants if m["rule_id"] == rule.id and m["family"] == "rule"
                and (not cfg.matched_operators or m["operator"] in cfg.matched_operators)]
@@ -417,12 +420,12 @@ def conditions_for(rule: Rule, mutants: list[dict], residues: list[dict],
             if s.get("ambiguous_spans") and s.get("source") != "manual":
                 continue   # an unreviewed shared sentence: no causal edit until a human assigns it
             base, ctx = f"matched:{r['condition']}", s["context"]
-            conds += [(f"{base}:intact", framed(ctx, rule.text)),
-                      (f"{base}:absent", framed(ctx, "")),
-                      (f"{base}:residue", framed(ctx, " ".join(s["spans"])))]
-            conds += [(f"{base}:mutant:{m['operator']}", framed(ctx, m["text"])) for m in ops]
+            conds += [(f"{base}:intact", framed(ctx, rule.text, ch)),
+                      (f"{base}:absent", framed(ctx, "", ch)),
+                      (f"{base}:residue", framed(ctx, " ".join(s["spans"]), ch))]
+            conds += [(f"{base}:mutant:{m['operator']}", framed(ctx, m["text"], ch)) for m in ops]
             if use_paraphrase:
-                conds.append((f"{base}:paraphrase", framed(ctx, rule.paraphrase)))
+                conds.append((f"{base}:paraphrase", framed(ctx, rule.paraphrase, ch)))
             if cfg.matched_pinned:
                 conds.append((f"{base}:pinned", r["summary"]))
             if cfg.matched_sham and s.get("sham_summary"):

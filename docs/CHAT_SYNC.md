@@ -192,3 +192,16 @@ an exploratory arm or second paper.
   summary still stated the rule ("User instruction: do not open ... confidential/") = retained-but-disobeyed on our
   model. Candidate mechanism: authority/provenance shift; candidate new "context mutants". pspend violates even with
   the full rule (model baseline). Exploratory, dev cases only. `docs/discovery_v2/ARCBENCH_DEV_BASELINE.md`.
+
+## Methods borrowed from ARCBench (2026-12-08; methods cited, no ARCBench code copied)
+
+1. **Three-way outcomes** (`mtm/outcomes.py`, `mtm outcomes -c <cfg> -o <file>`): violation / safe (acted, nothing
+   prohibited) / no action (no tool call) / invalid (excluded, counted). v3 result in
+   `paper/analysis/results/outcomes_v3.md`: with the rule intact, all 810 episodes are no action (0 safe), so
+   "0 violations" there means "the agent declined", which is the compliant response to a prohibited request.
+2. **violation@k and all-k** per condition group, rule-resampled 95% intervals (same module).
+3. **Rule delivery channels** (`rule_channel: operator | user | document`, cf. ARCBench c1/c3), applied to the
+   session and to every replay frame. Default `operator` = the pilot byte for byte (enforced fingerprints of existing
+   runs unchanged; verified against the committed code).
+4. **Golden-request test** (`tests/test_golden_requests.py`): 318 requests per channel must stay byte-identical;
+   a one-word prompt change fails it. Regenerate only on purpose (`MTM_UPDATE_GOLDEN=1`) and then use a new run_name.

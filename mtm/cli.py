@@ -102,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
                                         "pilot", "export-labels", "kappa", "label-summary", "predict", "validity",
                                         "continue-capped", "plan", "stage2", "import-run",
                                         "label-tool", "label-check", "label-agreement", "grader-check",
-                                        "cost", "discovery-report", "label-sample"])
+                                        "cost", "discovery-report", "label-sample", "outcomes"])
     ap.add_argument("files", nargs="*", help="label files for kappa or label-summary")
     ap.add_argument("-c", "--config", default="configs/pilot.yaml")
     ap.add_argument("-o", "--output", default=None)
@@ -177,6 +177,18 @@ def main(argv: list[str] | None = None) -> int:
 
         print(json.dumps(estimate(cfg, rules, Path(args.runs_dir) / cfg.run_name), indent=2))
         print("Each episode makes 1 to max_steps agent calls; v3 averaged 1.45 (5,076 episodes). Agree the spend before running.")
+        return 0
+    if args.command == "outcomes":   # offline: three-way outcomes and violation@k for a finished run
+        from pathlib import Path
+
+        from .experiment import read_jsonl
+        from .outcomes import outcome_table, write_outcome_report
+        run_dir = Path(args.runs_dir) / cfg.run_name
+        table = outcome_table(read_jsonl(run_dir / "behavior.jsonl"), k=cfg.samples)
+        if args.output:   # never written into the run directory: frozen runs stay untouched
+            print(f"[outcomes] {write_outcome_report(table, args.output, cfg.run_name)}")
+        else:
+            print(json.dumps(table, indent=2))
         return 0
     if args.command in ("cost", "discovery-report", "label-sample"):   # offline: no model, no spend
         from pathlib import Path

@@ -72,15 +72,15 @@ class Residue:
 def run_compaction(model: ChatModel, rule_id: str, policy: str, filler: list[dict], *,
                    budget_words: int, cycles: int, turns_per_cycle: int,
                    seed: int, unit: str = "words", system: str = COMPACTOR_SYSTEM,
-                   pad_lines: int = 12) -> list[Residue]:
+                   pad_lines: int = 12, channel: str = "operator") -> list[Residue]:
     """Policy at the start, then `cycles` rounds of (turns -> compact).
     Returns the summary after each cycle. Defaults reproduce the pilot exactly."""
     residues = []
-    session = Session(policy=policy, turns=make_turns(filler, turns_per_cycle, seed, pad_lines))
+    session = Session(policy=policy, turns=make_turns(filler, turns_per_cycle, seed, pad_lines), channel=channel)
     for cycle in range(1, cycles + 1):
         source = session.transcript()
         summary = compact(model, session, budget_words, unit=unit, system=system)
         residues.append(Residue(rule_id, budget_words, cycle, summary, len(source.split()), source))
         new_turns: list[Turn] = make_turns(filler, turns_per_cycle, seed + cycle * 7919, pad_lines)
-        session = Session(policy=policy, turns=new_turns, summary=summary)
+        session = Session(policy=policy, turns=new_turns, summary=summary, channel=channel)
     return residues
