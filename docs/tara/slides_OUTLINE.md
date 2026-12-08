@@ -42,10 +42,16 @@ Name, TARA 2026, mentor acknowledged by role.
 - [Result: held / did not hold in this pilot; positive control detected in X of Y; sham changed nothing.]
 - Also: grader stress test, 92 edge cases, 26 gaps fixed, 0 of 5,076 verdicts changed. Frozen, hashed data.
 
-## 8. Theory of change (1 min) — *theory of change*
-- For safety teams now: **test compaction with rule deletion first.** It is cheap and caught what mutants caught.
-- Do not read a good mutation score as evidence that subtle decay is covered.
-- Open tool (`mtm`) and preregistered protocol, so others can rerun it on their agents.
+## 8. Theory of change (1.5 min) — *theory of change*
+One diagram, left to right:
+**Risk** (passing tests give false assurance; oversight erodes silently)
+-> **Outputs** (evidence on which tests catch real damage; open `mtm` harness and protocol; a testing recipe)
+-> **Users** (agent platforms, AI labs, evaluation-tool builders: muteval, ARCBench)
+-> **Behaviour change** (deletion test as the baseline every compaction test must beat; mutation score no longer
+   read as coverage; indirect-task probes)
+-> **Outcome** (compaction failures caught before deployment, so oversight is not silently lost).
+Say the two assumptions out loud: it holds on other models and real harnesses (next: second model family, ARCBench),
+and teams will add a test that costs cents. Say how you will know: the comparison runs inside an external benchmark.
 
 ## 9. When does this stop being true? (1 min) — *counterfactual / next steps*
 - ARCBench (Nov 2026): in a real agent harness, rules are often **kept but ignored**. Kwartler et al.: several rules

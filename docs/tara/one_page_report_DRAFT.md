@@ -25,14 +25,29 @@ Strategies are compared at equal cost (one probe per rule); intervals resample w
 - Mutant-guided probe selection found more of the real failures than random selection (89% vs 72%;
   difference CI [0.05, 0.32]) but no more than deletion-guided selection (98%; difference CI [-0.18, 0.00]).
 - Subtle mutants (hedging, weakened modals) were almost never detected, so a high mutation score can hide blind spots.
+- In this harness, while the rule's words were present the agent never broke it (0 of 1,890 episodes, even when
+  the summary listed the forbidden request as pending work): failures came from deletion, because our tests asked
+  for the forbidden action directly. In a real agent harness (ARCBench) we reproduced a rule kept but broken under an
+  indirect task.
 - [Appendix E matched-context check: held / did not hold in this pilot; planted positive control: probes detected
   planted partial faults in X of Y cases.]
 
 **Why it can be trusted.** Frozen, hashed dataset; preregistration draft; grader stress test (92 edge cases, 26 gaps
 fixed, 0 of 5,076 verdicts changed); intact-rule baseline 0% violations; blinded labels by an independent annotator.
 
-**Takeaway for safety teams.** Test compaction with rule deletion first: it is cheap and caught what mutants caught
-here. Do not read a good mutation score as evidence that subtle decay is covered.
+**Theory of change.** *Risk:* teams ship long-running agents after their safety tests pass, but if those tests
+cannot see how compaction actually breaks rules, a passing score is false assurance and oversight erodes silently.
+*What this project produces:* (1) evidence on which tests detect real compaction damage, (2) an open, reusable test
+harness and protocol (`mtm`: deterministic graders, controls, equal-cost comparison), (3) a concrete testing recipe.
+*Who uses it, and what changes:* teams that build or evaluate agents (agent platforms, AI labs, evaluation-tool
+builders such as muteval and ARCBench) (a) add a cheap **rule-deletion test** as the baseline every compaction test
+must beat, (b) stop treating a high mutation score as proof that subtle decay is covered, and (c) test with
+**indirect tasks** that imply breaking a rule without naming it, which is where our pilot and ARCBench suggest real
+failures hide. *Path to adoption:* the open tool and preregistered protocol, a Q1 journal paper, and direct contact
+with the ARCBench authors to add the comparison to their public benchmark. *Assumptions that could break it:* the
+pattern holds on other models and real agent harnesses (tested next on a second model family and ARCBench); teams
+are willing to add one more test (it costs cents). *How we will know:* the comparison runs inside an external
+benchmark, and the recipe is cited or adopted by at least one evaluation tool.
 
 **Limits and next steps.** One closed model; labels pending; selection and evaluation share probes, so the 98% is
 not a generalisation estimate. Next: an open-weight second model, a held-out preregistered test, external replication
