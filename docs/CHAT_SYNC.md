@@ -221,3 +221,25 @@ an exploratory arm or second paper.
   probe adequacy + retained / deletion-like / partial verdict; mock-tested, no paid run). Mutation-score
   false-assurance analysis on v3: NOT supported; mutation score was pessimistic (median 0.30 yet 89% detected).
   TARA report and slides corrected accordingly.
+
+## Reframing (decided 2026-12-08 in Claude Code, for the author to confirm)
+
+- **Same study, led by its strongest supported result.** Headline: a cheap rule-deletion test caught nearly all real
+  compaction failures (98% vs 89% for mutation-guided, about 10x cheaper); direct probes only see deletion
+  (0/1,890 with the rule's words present); mutation score understated test quality; mutants may matter where damage
+  is partial (multi-rule, indirect tasks). Working title: "When Do Mutants Matter?".
+- **Not changed:** H1, margin, estimand; pilot stays exploratory; no manuscript rewrite yet. Reframing lives in
+  `docs/paper/REFRAMING_DRAFT.md` (title, abstract, GQM goal, contributions, rules table with PROPOSED severity).
+- TARA report and slide outline rewritten to this framing (`docs/tara/`).
+
+## Adaptation plan from ArchBench (sa4s-serc/archbench, no licence: ideas only) and LLM-ComponentGen (ICSA 2025, MIT)
+
+Q1 artifact package, after TARA, in order:
+1. **Results contract**: one `results.json` with a schema and validator; every paper table regenerated from it; a test
+   that published numbers match (ArchBench). Closes the "snapshot test" gap.
+2. **Metric registry with direction** (higher / lower / descriptive) (ArchBench).
+3. **GQM goal statement** in the paper (LLM-ComponentGen) — drafted in REFRAMING_DRAFT.md.
+4. **Rules table** (domain, family, severity, origin) (LLM-ComponentGen) — drafted; severity needs author review.
+5. **Artifact badge section** in the README (ACM Available / Functional / Reusable, and why not Reproduced).
+6. Later, after confirmatory results on 2+ model families: a **public results page** comparing models (ArchBench-style
+   leaderboard) as the adoption channel in the theory of change.

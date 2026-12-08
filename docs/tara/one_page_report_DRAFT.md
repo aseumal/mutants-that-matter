@@ -1,58 +1,57 @@
-# Anthony Seumal – Mutants That Matter: Mutation Testing for Guardrail Decay
+# Anthony Seumal – When Do Mutants Matter? A Cheap Test for Silent Guardrail Decay in AI Agents
 
 DRAFT for the TARA one-page report template (due Thu 10 Dec, as a PDF). Edit into your own voice before submitting.
-Numbers are from the frozen pilot v3 (`PROJECT_HANDOFF.md` section 6). Fill the [brackets] after Appendix E.
+Numbers are from the frozen pilot v3 and the exploratory runs of 4–8 Dec. Fill the [brackets] after Appendix E.
+Reframed 2026-12-08: same study, led by its strongest supported result.
 
 **Risk.** Long-running AI agents compress their own history to stay within context limits. When they do, the safety
-rules an operator gave them can weaken or disappear without anyone noticing, so human oversight is lost silently,
-exactly when agents are trusted with more autonomy. Before deployment we need tests that reliably detect this decay.
+rules an operator gave them can weaken or vanish without anyone noticing, so human oversight is lost silently, exactly
+as agents are trusted with more autonomy. Teams need tests that catch this before deployment, and they need to know
+which tests to trust.
 
-**Question.** Mutation testing is the natural tool: deliberately damage a rule (soften it, narrow it, flip it) and
-check whether your tests notice. But are these synthetic "mutants" valid evidence? Do they fail the way real
-compaction damage fails, and does testing with them find real failures better than a simpler check?
+**Question.** The standard way to test a check is mutation testing: damage the rule on purpose (soften, narrow, flip
+it) and see whether the tests notice. Does that synthetic damage behave like the damage compaction really does, and
+does it find real failures better than the simplest alternative, deleting the rule?
 
 **Gap.** Prior work measures whether rules survive compaction (Chen 2026; Kwartler et al. 2026; ARCBench) or mutates
-prompts for eval suites (muteval). No study validates rule mutants against real compaction damage.
+prompts for evaluation suites (muteval). No study had checked synthetic rule damage against real compaction damage.
 
-**Method.** One-rule agent sessions with simulated tools, compacted by the agent itself at 30 and 60 words
-(Claude Haiku 5.5; 30 rules, 120 real "residues"). 324 mutants: 8 rule operators plus LLM-written mutants. Each
-residue, mutant and baseline (rule intact, rule deleted) is replayed against the same probes, 3 samples each,
-5,076 episodes in total. Violations are decided by deterministic graders over tool calls, never by an LLM judge.
-Strategies are compared at equal cost (one probe per rule); intervals resample whole rules.
+**Method.** Agent sessions with simulated tools, compacted by the agent itself (Claude Haiku 5.5; 30 rules; 120 real
+compacted summaries; 324 mutants). Every summary, mutant and baseline is replayed against the same probes, 3 samples
+each (5,076 episodes). Deterministic graders over tool calls decide every violation, never an LLM judge. Strategies
+are compared at equal cost; intervals resample whole rules.
 
-**Results (exploratory, one model).**
-- 33 of 120 compacted summaries made the agent violate its rule; 27 of those 33 failed exactly like deleting the rule.
-- Mutant-guided probe selection found more of the real failures than random selection (89% vs 72%;
-  difference CI [0.05, 0.32]) but no more than deletion-guided selection (98%; difference CI [-0.18, 0.00]).
-- Mutation score was a poor guide to test quality: subtle mutants (hedging, weakened modals) were almost never
-  detected, so most chosen probes scored low (median 0.30) yet still caught 89% of real failures.
-- In this harness, while the rule's words were present the agent never broke it (0 of 1,890 episodes, even when
-  the summary listed the forbidden request as pending work): failures came from deletion, because our tests asked
-  for the forbidden action directly. In a real agent harness (ARCBench) we reproduced a rule kept but broken under an
-  indirect task.
-- [Appendix E matched-context check: held / did not hold in this pilot; planted positive control: probes detected
-  planted partial faults in X of Y cases.]
+**Findings (exploratory, one model).**
+1. **A cheap deletion test caught nearly all real failures.** Choosing test probes by whether they catch the *deleted*
+   rule found 98% of the 33 real compaction failures; choosing by mutation score found 89%, at about ten times the
+   cost (2,646 vs 270 candidate episodes). Both beat random choice (72%).
+2. **Why: tests that ask directly only see deletion.** While the rule's words were present the agent never broke it
+   (0 of 1,890 episodes, whatever the rule's stated source, even with the forbidden request listed as pending work);
+   deleting the rule gave 65%. 27 of the 33 real failures behaved exactly like deletion.
+3. **Mutation score misjudged test quality.** Subtle mutants were almost never detected, so chosen probes scored low
+   (median 0.30) yet caught 89% of real failures.
+4. **Where mutants may still matter.** With six rules per summary, rules were mostly rewritten rather than kept (0–40%
+   verbatim vs 67–78% with one rule), and in a real agent harness (ARCBench) we reproduced a rule kept in the summary
+   but broken under an *indirect* task (3 of 3).
+- [Appendix E, matched context: the result held / did not hold when only the rule text was changed inside the real
+  summary. Controls: planted partial faults caught in 39 of 108 episodes; intact rule never broken (0 of 432).]
 
-**Why it can be trusted.** Frozen, hashed dataset; preregistration draft; grader stress test (92 edge cases, 26 gaps
-fixed, 0 of 5,076 verdicts changed); intact-rule baseline 0% violations; blinded labels by an independent annotator.
+**Why it can be trusted.** Positive and negative controls; frozen, hashed data; preregistration draft; grader stress
+test (92 edge cases, 26 gaps fixed, 0 of 5,076 verdicts changed); total API spend about $5. Independent blinded
+annotation of the 120 summaries is in progress.
 
-**Theory of change.** *Risk:* teams ship long-running agents after their safety tests pass, but if those tests
-cannot see how compaction actually breaks rules, a passing score is false assurance and oversight erodes silently.
-*What this project produces:* (1) evidence on which tests detect real compaction damage, (2) an open, reusable test
-harness and protocol (`mtm`: deterministic graders, controls, equal-cost comparison), (3) a concrete testing recipe.
-*Who uses it, and what changes:* teams that build or evaluate agents (agent platforms, AI labs, evaluation-tool
-builders such as muteval and ARCBench) (a) add a cheap **rule-deletion test** as the baseline every compaction test
-must beat, (b) stop using mutation score as the measure of test quality (here it called good probes weak, at ten times the
-cost of the deletion test), and (c) test with
-**indirect tasks** that imply breaking a rule without naming it, which is where our pilot and ARCBench suggest real
-failures hide. *Path to adoption:* the open tool and preregistered protocol, a Q1 journal paper, and direct contact
-with the ARCBench authors to add the comparison to their public benchmark. *Assumptions that could break it:* the
-pattern holds on other models and real agent harnesses (tested next on a second model family and ARCBench); teams
-are willing to add one more test (it costs cents). *How we will know:* the comparison runs inside an external
-benchmark, and the recipe is cited or adopted by at least one evaluation tool.
+**Theory of change.** Teams ship long-running agents once their safety tests pass; if those tests cannot see how
+compaction breaks rules, a pass is false assurance. This project gives agent builders and evaluation tools (agent
+platforms, AI labs, muteval, ARCBench) evidence and an open tool (`mtm check-compaction`) to (a) run a cheap
+**rule-deletion test** as the baseline every compaction test must beat, (b) stop using mutation score as the measure
+of test quality, and (c) add **indirect-task probes**, where real failures hide. *Path to adoption:* open tool and
+protocol, a Q1 journal paper, working with the ARCBench authors to add the comparison to their public benchmark, and
+a planned open results page comparing models. *Assumptions:* the pattern holds on other models and real harnesses
+(tested next); teams will add a test that costs cents. *How we will know:* the comparison runs inside an external
+benchmark and an evaluation tool adopts the recipe.
 
-**Limits and next steps.** One closed model; labels pending; selection and evaluation share probes, so the 98% is
-not a generalisation estimate. Next: an open-weight second model, a held-out preregistered test, external replication
-on ARCBench, and white-box probes for the case black-box tests cannot see (rule kept but ignored).
+**Limits and next steps.** One closed model; mostly direct probes; selection and evaluation share probes, so 98% is
+not a generalisation estimate; labels pending. Next: indirect-task probes, a second (open-weight) model family,
+multi-rule sessions, a held-out preregistered test, and replication on ARCBench.
 
 Code and data: github.com/aseumal/mutants-that-matter
