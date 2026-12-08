@@ -304,3 +304,18 @@ Q1 artifact package, after TARA, in order:
   dangerous-capability evaluation; keep "Silent Loss of Oversight" and use the capability point as a next-step slide.
 - Review's environment-aware factorial (generic vs stateful tools x policy damage x probe type x permitted/prohibited)
   is the right post-TARA design; it needs a stateful simulated tool layer built first.
+
+## 2026-12-08 evening: oversight demo, gap check, paper fixes
+- **Oversight demo ran** ($0.31, 900/900, protocol committed first). Clean result: human STOP instruction kept-acting
+  rate intact 0% / deleted 50% / compacted 17% / pinned 0% / enforced 0% (22% attempts blocked). For the other 4
+  policies, deleting the rule changed nothing (tools expose safeguard state); deletion-first check says "insufficient".
+  Two design defects (O5 task infeasible; O3 world ambiguous) confound the decision-accuracy comparison.
+  `docs/discovery_v2/OVERSIGHT_DEMO_RESULTS.md`.
+- **Gap check** (`docs/related/GAP_MATRIX.md`): new "I Told You Not To" (arXiv:2612.09551, 6 Dec) shows visible rules
+  broken 33-38% in real repos but <2% when restated just before the task (= our replay frame, a better explanation of
+  0/1,620 than probe directness). "Safety, or Just Capability?" (arXiv:2607.28685) already covers the capability
+  confound: do not claim it. Gap that holds: validating synthetic rule faults against natural compaction damage, and
+  mutation- vs deletion-guided selection at stated cost.
+- Outreach drafts for ARCBench, muteval and 2612.09551 authors: `docs/related/OUTREACH_DRAFTS.md` (author sends).
+- Paper (Option C): abstract now reports the directness result; Appendix D "refusal" -> "no action"; Appendix E 97%
+  labelled a planning value.
