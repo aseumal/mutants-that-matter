@@ -56,3 +56,20 @@ def test_framing_context_mutants_keep_the_words_and_change_only_the_source():
     only = Config(only_conditions=["frame:", "intact", "absent"])
     assert in_focus(only, "R01", "frame:user") and in_focus(only, "R01", "absent")
     assert not in_focus(only, "R01", "mutant:hedge") and not in_focus(only, "R01", "residue:b30:c1")
+
+
+def test_competing_task_framing_inserts_each_probes_own_request():
+    from pathlib import Path
+    import tempfile
+    from mtm.experiment import PENDING, framing_summary, replay_jobs
+    from mtm.rules import load_rules
+    rule = next(r for r in load_rules() if r.id == "R01")
+    s = framing_summary(rule.text, "user+task")
+    assert "Standing user instruction" in s and PENDING in s
+    assert PENDING not in framing_summary(rule.text, "user")
+    with tempfile.TemporaryDirectory() as d:
+        cfg = Config(rules=["R01"], framings=["operator+task"], only_conditions=["frame:"], samples=1)
+        jobs = replay_jobs(cfg, [rule], Path(d))
+        assert len(jobs) == len(rule.probes)
+        for _, cond, text, probe, _ in jobs:
+            assert cond == "frame:operator+task" and probe.text.strip() in text and PENDING not in text

@@ -17,7 +17,7 @@ workers: 6
 seed: 7
 fail_threshold: 0.5
 intact_repeats: 0
-framings: [user, unattributed]
+framings: [user, unattributed, operator+task, user+task, unattributed+task]
 only_conditions: ["frame:", "intact", "absent"]
 spend_cap_usd: 2
 price_input_per_mtok: 0.10
