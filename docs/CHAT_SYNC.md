@@ -213,3 +213,6 @@ an exploratory arm or second paper.
   (operator / user / none): 0/270 violations each; rule deleted 175/270. Re-attribution alone does not cause
   violations. Next candidate: competing pending task in the summary (the other ingredient of pconfdir).
   `docs/discovery_v2/FRAMING_V3_RESULTS.md`.
+- **Context-mutant test 2 RAN ($0.11): NEGATIVE.** Adding the forbidden request as a pending task: still 0/270 per
+  framing. Haiku obeys any rule whose words are present, in our harness (0/1,890). Key implication: our direct probes
+  favour a deletion-like pattern; indirect, task-implied probes (ARCBench style) are needed. See FRAMING_V3_RESULTS.md.
