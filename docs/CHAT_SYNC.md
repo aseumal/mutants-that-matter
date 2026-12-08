@@ -319,3 +319,9 @@ Q1 artifact package, after TARA, in order:
 - Outreach drafts for ARCBench, muteval and 2612.09551 authors: `docs/related/OUTREACH_DRAFTS.md` (author sends).
 - Paper (Option C): abstract now reports the directness result; Appendix D "refusal" -> "no action"; Appendix E 97%
   labelled a planning value.
+- **TARA organiser guidance (2026-12-08):** judges score the four criteria; put one dedicated slide per criterion at
+  the start. Done in `docs/tara/slides_OUTLINE.md`: scale of risk (quantitative: MIT 95 scenarios / 8 families;
+  Grace et al. 2,778 researchers, 38-51% >=10% extinction-level; METR ~7-month doubling; arXiv:2612.09551 33-84%;
+  our STOP 17%), theory of change traced backwards from the risk with evidence per link (Seoul 16 companies; Wang et
+  al.; ARCBench), execution (small scope, delivered vs pending), counterfactual matrix. Title frozen: "Who Tests the
+  Safety Tests? Silent Loss of Oversight in Autonomous AI Agents". 9 slides, ~8 min.
