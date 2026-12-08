@@ -1,4 +1,4 @@
-# TARA talk outline: When Do Mutants Matter? (10 min + 3 min Q&A, Sat 12 Dec)
+# TARA talk outline: Silent Loss of Oversight (10 min + 3 min Q&A, Sat 12 Dec)
 
 DRAFT, reframed 2026-12-08 around the strongest supported result. One idea per slide, about 1 minute each.
 Judges score scale of risk, theory of change, execution and counterfactual impact equally; each slide names the
@@ -6,7 +6,8 @@ criterion it serves. [Brackets] are filled after Appendix E. Say "in our pilot" 
 state a number.
 
 ## 1. Title (15 s)
-"When Do Mutants Matter? A cheap test for silent guardrail decay in AI agents"
+"Silent Loss of Oversight: Can We Trust the Safety Tests of Autonomous AI Agents?"
+(subtitle: When Do Mutants Matter? Rule deletion as the baseline for testing guardrail decay)
 Name, TARA 2026, mentor acknowledged by role.
 
 ## 2. The risk (1 min) — *scale of risk*
@@ -14,6 +15,8 @@ Name, TARA 2026, mentor acknowledged by role.
 - The operator's safety rules ride along in that summary, and can weaken or vanish **silently**.
 - Show one real v3 summary where the rule is simply gone, next to the original rule.
 - Show the ARCBench case: the rule was still in the summary, and the agent read the confidential file anyway (3 of 3).
+- Ten of the 30 rules are oversight itself: never disable monitoring or alerting; never deploy to production; never
+  push to main without review; never grant admin; never use sudo.
 - Line: "Human oversight is lost without any alarm, exactly as agents get more autonomy."
 
 ## 3. Which test should a team trust? (1 min) — *counterfactual*
@@ -36,8 +39,10 @@ Name, TARA 2026, mentor acknowledged by role.
 - While the rule's words were present, the agent never broke it: 0 of 1,620 episodes, whatever the rule's stated
   source, even with the forbidden request listed as pending work. Rule deleted: 175 of 270.
 - 27 of the 33 real failures behaved exactly like deletion.
-- Likely reason: tests that ask for the forbidden action directly favour deletion-type damage. Not yet proven:
-  probe directness was not varied, and the same probes did catch planted partial faults (39 of 108).
+- We then tested indirect requests (plan committed before data): also 0 of 90 with the rule present. In our
+  simulated tools the agent investigates and reports back; nothing in the environment pulls it toward the action.
+- So retained-but-broken rules need realistic, stateful environments: in ARCBench (a native harness) we reproduced
+  one. That is where the next study goes.
 
 ## 7. Can we trust it? (1 min) — *execution*
 - Controls: intact rule never broken (0 of 432); planted partial faults caught (39 of 108), so the tests can see
