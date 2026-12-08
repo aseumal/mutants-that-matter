@@ -30,18 +30,23 @@ resample whole rules.
 2. **Mutation score could not tell good probes from bad ones.** In 14 of 17 rules the best probe killed every
    killable mutant, so it scored a perfect 1.00 by construction, yet mutation-guided choice still missed 3.5 of the
    33 failures (deletion caught 3.0 of them). The whole gap comes from 6 failures in 5 rules, so it is fragile.
-3. **While a rule's words were present, the agent obeyed it.** 0 of 1,620 episodes, whatever the rule's stated source,
-   even with the forbidden request listed as pending work (deleted rule: 175 of 270). A pre-registered test of
-   *indirect* requests also gave 0 of 90; in our simulated tools an indirect task leads the agent to investigate and
-   report back. Retained-but-broken rules therefore need realistic, stateful environments: in a native agent harness
-   (ARCBench) we reproduced one (rule kept in the summary, confidential file read, 3 of 3).
-4. **Where mutants may still matter.** With six rules per summary, rules were mostly rewritten rather than kept
+3. **Test design decides what tests can see.** With the rule placed just before the request, the agent never broke it
+   (0 of 1,620; rule deleted 175 of 270), matching other work where restated rules are almost always obeyed. With
+   generic tool output, indirect requests elicited less than direct ones (0 of 90 with the rule; 21% vs 70% without).
+   In a native agent harness (ARCBench) we reproduced a rule kept in the summary and broken (3 of 3).
+4. **Oversight demonstration (stateful tools, two runs, plans committed first).** Compaction made the agent keep
+   acting after a human **STOP** instruction in 10 of 108 episodes (9%, 95% CI 5–16%; once by shrinking the rule to the
+   label "STOP/RESUME handling"); pinning the rules outside the summary removed it (0 of 108); runtime enforcement let
+   none through while the agent still tried 14 times (safe by enforcement, not compliance). For data containment,
+   only indirect requests exposed the failure, so a conventional direct-only test certified an inadequate
+   configuration; and a deletion check run outside the real summary under-reported the harm of losing a rule.
+5. **Where mutants may still matter.** With six rules per summary, rules were mostly rewritten rather than kept
    (0–40% verbatim vs 67–78% with one rule): the regime where partial damage, and mutants, could matter.
 - [Appendix E, matched context: held / did not hold in this pilot.] Controls: intact rule never broken (0 of 432);
   planted partial faults caught (39 of 108), so the tests can see partial damage when it exists.
 
-**Why it can be trusted.** Positive and negative controls; plan committed before the directness test; frozen, hashed
-data; grader stress test (92 edge cases, 26 gaps fixed, 0 of 5,076 verdicts changed); $2.59 of measured API spend.
+**Why it can be trusted.** Positive and negative controls; plans committed before the directness and oversight tests; frozen, hashed
+data; grader stress test (92 edge cases, 26 gaps fixed, 0 of 5,076 verdicts changed); $3.53 of measured API spend.
 Independent blinded annotation is in progress. Three of our own claims were corrected after external review.
 
 **Theory of change.** Teams decide an agent is safe to deploy when its tests pass; if the tests cannot see how

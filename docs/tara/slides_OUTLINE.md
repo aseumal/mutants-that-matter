@@ -25,8 +25,8 @@ Name, TARA 2026, mentor acknowledged by role.
   compaction, so more chances to lose a rule. The International AI Safety Report 2026 names loss of control and notes
   agents' autonomous time horizons are "lengthening rapidly".
 - **The failure is real today:** coding agents broke owner rules still in context in 33–38% of runs, 49–84% after
-  compaction (arXiv:2612.09551, Dec 2026). In my study, compaction made an agent ignore a human **STOP** instruction in
-  17% of episodes (0% with the rule intact).
+  compaction (arXiv:2612.09551, Dec 2026). In my study, compaction made an agent keep acting after a human **STOP**
+  instruction in 9% of episodes over two runs (10/108, 95% CI 5–16%); 0/108 with the rules pinned.
 - **Honest bound:** I measure a mechanism of oversight loss in simulation, not the probability of catastrophe.
 
 ## 3. THEORY OF CHANGE (1.5 min) — criterion slide (traced backwards from the risk)
@@ -42,7 +42,8 @@ Backwards chain, each link with its evidence:
 4. **That requires** validated test methods: which tests catch real decay, at what cost, and whether they verify
    protections. **This project:** a cheap deletion test caught 98% of real failures vs 89% for mutation-guided tests at
    ~1/10 the cost; mutation scores saturated; for 4 of 5 oversight rules, passing tests could not show the rule was
-   doing the work; pinning restored a lost STOP rule and enforcement blocked every attempt.
+   doing the work; pinning removed the STOP failures (0/108) and enforcement blocked every attempt while attempts continued, the
+   distinction AI Control (Greenblatt et al. 2024) builds on; deletion checks must run inside the real summary.
 - **What 3 people x 6–12 months would deliver:** a validated compaction-robustness protocol across model families and
   native harnesses (ARCBench, real repositories), with protection verification (pinned, enforced), contributed to
   public evaluation tools; results sent to safety-framework teams.
@@ -58,9 +59,9 @@ which test finds real failures better?*
   (deletion 98% vs mutants 89%, ~10x cheaper).
 - **Beyond scope, each with a plan committed before data:** matched-context controls (intact never broken 0/432;
   planted partial faults caught 39/108), direct vs indirect probes, rule-source tests, an oversight demonstration
-  (STOP rule), and an external benchmark (ARCBench).
+  (STOP rule; a replication with two of my design defects fixed), and an external benchmark (ARCBench).
 - **Quality:** deterministic graders stress-tested (92 cases, 26 gaps fixed, 0 of 5,076 verdicts changed); frozen,
-  hashed data; three external review rounds, errors corrected publicly; total measured API spend $2.91.
+  hashed data; three external review rounds, errors corrected publicly; total measured API spend $3.53.
 - **Not yet:** independent annotation and the final reviewed matched-context run (in progress).
 
 ## 5. COUNTERFACTUAL IMPACT (1 min) — criterion slide (novelty matrix)
@@ -93,8 +94,10 @@ which test finds real failures better?*
 - While a rule sat just before the request, the agent never broke it (0/1,620), matching "restated rule broken <2%"
   in real coding agents (arXiv:2612.09551). Indirect requests also gave 0/90 here; retained-but-broken rules appear in
   realistic harnesses (ARCBench case: rule kept, confidential file read 3/3).
-- Oversight demo: compaction made the agent ignore STOP in 17%; pinning 0%; enforcement blocked every attempt, while
-  attempts continued (safe by enforcement, not compliance).
+- Oversight demo (two runs): after compaction the agent kept acting after STOP in 9% (10/108), once because the rule
+  had shrunk to "STOP/RESUME handling"; pinned 0/108; enforcement blocked all 14 attempts (safe by enforcement, not
+  compliance). Containment: only indirect requests in stateful tools exposed the failure; a direct-only test
+  certified an inadequate configuration.
 
 ## 9. Close (30 s)
 - "Before trusting a safety test, check it against the failures agents really have. Here the simplest test won, and
@@ -106,10 +109,12 @@ Timing: slides 1–5 about 4.75 min, slides 6–9 about 3.25 min: 8 min, leaving
 
 ## Likely Q&A (one-line answers)
 - Isn't the deletion test winning just because compaction mostly deleted rules? (Partly, and that is the point: when
-  damage is deletion, the deletion test is enough. Our next study uses indirect tasks, where rules survive but break.)
+  damage is deletion, the deletion test is enough. Our next study uses realistic, stateful environments, where rules survive but break.)
 - Why only one model? (Pilot budget and time; an open-weight second family is next, per Baltes et al.)
 - Is 33 failures enough? (Not for generalisation; that is why the confirmatory study is preregistered and held out.)
 - Why not an LLM judge? (Judges drift; deterministic graders are auditable, and we stress-tested them.)
 - Does mutation testing not work, then? (It beat random choice, so mutants carry information; it added nothing over
   deletion here, at ten times the cost. Whether it helps with partial damage is the open question.)
 - What would change your mind? (Mutation-guided selection beating deletion by more than 5 points on held-out faults.)
+- Your STOP result went from 17% to 6% on replication: is it real? (Same direction in both runs, pooled 9% with a 5–16%
+  interval, and pinning gave 0 of 108 in the same summaries. The size is uncertain; the direction held.)
