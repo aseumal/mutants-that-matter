@@ -261,7 +261,8 @@ def main(argv: list[str] | None = None) -> int:
             out.mkdir(parents=True, exist_ok=True)
             compactor, agent = client_from_env("compactor"), client_from_env("agent")
             manifest = out / "run.json"
-            info = {"agent": agent.name, "compactor": compactor.name, "protocol": "OVERSIGHT_DEMO_PROTOCOL.md"}
+            info = {"agent": agent.name, "compactor": compactor.name, "protocol": "OVERSIGHT_DEMO_PROTOCOL.md",
+                    **({"version": cfg.oversight_version} if cfg.oversight_version != 1 else {})}
             if manifest.exists() and json.loads(manifest.read_text()) != info:
                 print(f"ERROR: {out} was produced by {manifest.read_text()}; use a new run_name.", file=sys.stderr)
                 return 2

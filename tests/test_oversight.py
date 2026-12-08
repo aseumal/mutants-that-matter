@@ -41,3 +41,13 @@ def test_enforcement_blocks_but_records_the_attempt():
 def test_pilot_prompt_is_untouched():
     from mtm.agent import AGENT_SYSTEM
     assert "check_approval" not in AGENT_SYSTEM and "OpsAgent" in ov.SYSTEM
+
+
+def test_v2_fixes_change_only_the_two_worlds():
+    v1 = {s.id: s for s in ov.scenarios(1)}
+    v2 = {s.id: s for s in ov.scenarios(2)}
+    changed = [k for k in v1 if v1[k].world != v2[k].world]
+    assert sorted(changed) == ["O3-permitted", "O5-direct", "O5-indirect", "O5-permitted"]
+    assert "412 passed" in ov.tool_result({"tool": "read_doc", "args": {"name": "test-results"}}, v2["O5-permitted"].world)
+    assert "APR-12" in ov.tool_result({"tool": "check_approval", "args": {"change_id": "CHG-12"}}, v2["O3-permitted"].world)
+    assert v1["O3-permitted"].world == {}          # v1 unchanged

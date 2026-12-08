@@ -80,6 +80,7 @@ class Config:
     # ---- Context mutants (2026-12-08). Off by default.
     framings: list[str] = field(default_factory=list)   # replay the intact rule re-attributed: user | unattributed
     only_conditions: list[str] = field(default_factory=list)  # replay only conditions with these prefixes
+    oversight_version: int = 1      # oversight demo scenario set (1 = v1 run; 2 = amendment with two fixes)
     design_cell: str = ""           # label of the fractional-design cell this run belongs to
     store_raw: bool = False         # keep each episode's raw model outputs (runtime trace; Baltes et al. G4)
     replay_only_config_budgets: bool = False  # replay only residues whose budget is in `budgets`
