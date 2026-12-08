@@ -16,9 +16,9 @@ compare rule mutants with real compaction residues on 30 rules, 120 residues, 32
 graded deterministically. A cheap rule-deletion test was the baseline to beat: probes chosen because they catch the
 deleted rule found 98% of real violation-inducing residues, against 89% for probes chosen by mutation score at about
 ten times the cost, and 72% at random. The reason is the probes: while a rule's words were present the agent never
-broke it (0 of 1,620 episodes), which suggests that direct probes favour deletion-type damage; with the standard
-(detectable-mutant) definition, mutation score was a perfect 1.00 for the chosen probes while they missed 3.5 of the 33
-failures the deletion test caught. Exploratory runs locate where mutation testing could still add value: summaries of
+broke it (0 of 1,620 episodes), which suggests that direct probes favour deletion-type damage; mutation score
+saturated (1.00 by construction in 14 of 17 rules), so it could not separate the probes that missed failures from those
+that did not; the 98 vs 89 gap comes from 6 residues in 5 rules. Exploratory runs locate where mutation testing could still add value: summaries of
 several rules rewrite rather than keep them, and in a native agent harness a retained rule was broken under an
 indirect task. We release the harness, controls and a deletion-first check, and state the conditions (partial damage,
 indirect tasks) under which a preregistered confirmatory study will decide whether mutants matter.

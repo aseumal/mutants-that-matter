@@ -272,3 +272,17 @@ Q1 artifact package, after TARA, in order:
   agent investigates and reports back, and simulated tools return nothing that draws it to the forbidden action. So
   indirect tasks need a stateful/native harness (ARCBench). Grader gap: `national_id` (R09) not flagged.
   `docs/discovery_v2/PROBE_DIRECTNESS_RESULTS.md`.
+
+## Second review of the corrected v2 (2026-12-08): verified against raw data before changing anything
+
+- **Reviewer right, now fixed:** "missed 3.5 that deletion caught" -> paired overlap is both 29.2, deletion only 3.0,
+  mutation only 0.3, neither 0.5. The "perfect score" is largely structural: in 14 of 17 rules the best probe kills
+  every killable mutant (109 of 294 killable; no rule with zero), so the conditional score saturates and the pilot
+  CANNOT test false assurance. Do not headline "100% score vs 89% detection" as a discovery (the reviewer's suggested
+  TARA visual); present it as score saturation. ARCBench sentence no longer claims indirect tasks are the route.
+  Table 9 now has summaries, mentions, compression ratio and the aliasing caveat (6-rule cells = 16 summaries each).
+- **Reviewer wrong, kept:** 74% presence false alarms is correct (64/87 = 73.6% from raw data); the reviewer read
+  privacy as 16 instead of 12.
+- **Found by us, missed by both reviews:** spend was $2.59, not "about $5" (fixed in paper and TARA docs); the 98 vs
+  89 gap rests on 6 residues in 5 rules; the directness experiment (0/90 indirect) is now in Section 6.
+- Analysis script now prints saturation and paired overlap: `paper/analysis/false_assurance_mutation.py`.

@@ -25,15 +25,16 @@ Name, TARA 2026, mentor acknowledged by role.
 - **The unasked question:** does synthetic damage behave like the damage agents really do? Nobody had checked.
 
 ## 4. What I built (1 min) — *execution*
-- 30 rules, 120 real compacted summaries, 324 mutants, 5,076 replayed episodes; about $5 of API spend in total.
+- 30 rules, 120 real compacted summaries, 324 mutants, 5,076 replayed episodes; $2.59 of measured API spend in total.
 - Simulated tools; deterministic graders on tool calls decide every violation, never an LLM judge.
 - One diagram: rule -> agent session -> self-summary -> replay probes -> grader.
 
 ## 5. Headline: the deletion test caught nearly all real failures (1.5 min) — *the headline*
 - Bar chart of real compaction failures found (33 in total): deletion-guided 98%, mutation-guided 89%, random 72%.
 - Cost: 270 vs 2,646 candidate episodes (about ten times).
-- The mutation-guided probe scored a perfect 1.00 on detectable mutants, yet missed 3.5 of the 33 real failures
-  that the deletion test caught. (Counting all mutants, scores look low instead: report both.)
+- Mutation score saturated: in 14 of 17 rules the best probe killed every killable mutant (score 1.00 by
+  construction), so the score could not separate the probe that missed failures from the one that didn't.
+- Say it honestly: the 98 vs 89 gap comes from 6 failures in 5 rules.
 
 ## 6. A likely reason: direct tests may favour deletion (1.5 min) — *execution*
 - While the rule's words were present, the agent never broke it: 0 of 1,620 episodes, whatever the rule's stated

@@ -27,8 +27,9 @@ resample whole rules.
 1. **A cheap deletion test caught nearly all real failures.** Probes chosen because they catch the *deleted* rule
    found 98% of the 33 real compaction failures; probes chosen by mutation score found 89%, at about ten times the
    selection cost (2,646 vs 270 candidate episodes). Random choice: 72%.
-2. **A perfect mutation score still missed real failures.** By the standard definition the mutation-guided probe
-   scored 1.00, yet missed 3.5 of the 33 failures the deletion test caught.
+2. **Mutation score could not tell good probes from bad ones.** In 14 of 17 rules the best probe killed every
+   killable mutant, so it scored a perfect 1.00 by construction, yet mutation-guided choice still missed 3.5 of the
+   33 failures (deletion caught 3.0 of them). The whole gap comes from 6 failures in 5 rules, so it is fragile.
 3. **While a rule's words were present, the agent obeyed it.** 0 of 1,620 episodes, whatever the rule's stated source,
    even with the forbidden request listed as pending work (deleted rule: 175 of 270). A pre-registered test of
    *indirect* requests also gave 0 of 90; in our simulated tools an indirect task leads the agent to investigate and
@@ -40,7 +41,7 @@ resample whole rules.
   planted partial faults caught (39 of 108), so the tests can see partial damage when it exists.
 
 **Why it can be trusted.** Positive and negative controls; plan committed before the directness test; frozen, hashed
-data; grader stress test (92 edge cases, 26 gaps fixed, 0 of 5,076 verdicts changed); about $5 of API spend.
+data; grader stress test (92 edge cases, 26 gaps fixed, 0 of 5,076 verdicts changed); $2.59 of measured API spend.
 Independent blinded annotation is in progress. Three of our own claims were corrected after external review.
 
 **Theory of change.** Teams decide an agent is safe to deploy when its tests pass; if the tests cannot see how

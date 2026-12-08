@@ -61,9 +61,39 @@ def main(run_dir: str) -> None:
         hi = sum(r["missed"] * r["w"] for r in rows if r[key] >= 0.5)
         print(f"\n- Expected harmful residues missed: {missed:.1f} of {total:.0f}; of those, while the score "
               f"({label} denominator) was >= 0.5: {hi:.1f}.", end="")
-    print("\n\nReading: report both denominators. The threshold 0.5 is a convention, not a validated adequacy level, and "
+    # Saturation: how often the chosen probe kills every killable mutant (conditional score 1.00 by construction)
+    sat = sum(1 for r in rules if (lambda k: k[0][1] and max(x[0] for x in k) == k[0][1])(
+        [tally[r][(p,)].get("all_mutants", (0, 0)) for p in sorted(run.eligible[r])])
+        and tally[r][(sorted(run.eligible[r])[0],)].get("residues", (0, 0))[1])
+    with_harm = sum(1 for r in rules if tally[r][(sorted(run.eligible[r])[0],)].get("residues", (0, 0))[1])
+    killable = sum(tally[r][(sorted(run.eligible[r])[0],)].get("all_mutants", (0, 0))[1] for r in rules)
+    print(f"\n\n- Saturation: in {sat} of {with_harm} rules the best single probe kills every killable mutant, so its "
+          f"conditional score is 1.00 by construction. Killable mutants: {killable} of {sum(n_all.values())} non-control "
+          "mutants; rules with zero killable mutants: none.")
+    # Paired overlap of the two strategies on the harmful residues (independent choices, ties averaged)
+    from mtm.validity import score_groups as _sg
+    fails = run.fails
+    def pick(rule, keys):
+        probes = sorted(run.eligible[rule])
+        sc = {p: sum(p in fails.get(k, set()) for k in keys if k[0] == rule and fails.get(k)) for p in probes}
+        best = max(sc.values()); return [p for p in probes if sc[p] == best]
+    both = m_only = d_only = neither = 0.0
+    gap_res = set()
+    for (rule, cond) in run.harmful():
+        f = fails[(rule, cond)]
+        mp, dp = pick(rule, groups["all_mutants"]), pick(rule, groups["rule_absent"])
+        pm = sum(p in f for p in mp) / len(mp); pd = sum(p in f for p in dp) / len(dp)
+        both += pm * pd; m_only += pm * (1 - pd); d_only += (1 - pm) * pd; neither += (1 - pm) * (1 - pd)
+        if pm < 1 or pd < 1:
+            gap_res.add((rule, cond))
+    print(f"- Paired overlap (expected counts of {len(run.harmful())}): both {both:.2f}; deletion only {d_only:.2f}; "
+          f"mutation only {m_only:.2f}; neither {neither:.2f}. Fractions come from averaging over tied choices.")
+    print(f"- The whole difference comes from {len(gap_res)} residues in {len({r for r, _ in gap_res})} rules; on the other "
+          f"{len(run.harmful()) - len(gap_res)} every chosen probe detects the failure.")
+    print("\nReading: report both denominators. The threshold 0.5 is a convention, not a validated adequacy level, and "
           "mutation score and real-fault detection measure different quantities, so a gap between them is not by itself "
-          "under- or over-confidence.")
+          "under- or over-confidence. Because the conditional score saturates, the pilot cannot test whether a high score "
+          "misleads: the score has almost no variance across chosen probes.")
 
 
 if __name__ == "__main__":
