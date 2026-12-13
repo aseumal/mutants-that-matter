@@ -57,3 +57,34 @@ def test_matches_brute_force(seed):
         assert b["low"] is None and b["high"] is None
     else:
         assert b["low"] == pytest.approx(lo) and b["high"] == pytest.approx(hi)
+
+
+# ---- addendum A6: named cases and the decision rule -------------------------------------------------------
+
+def test_missing_detection_for_one_or_both_strategies():
+    assert (lambda b: (b["low"], b["high"]))(delta_bounds({"R": [Residue(1, None, 0)]})) == (0.0, 1.0)
+    assert (lambda b: (b["low"], b["high"]))(delta_bounds({"R": [Residue(1, 1, None)]})) == (0.0, 1.0)
+    assert (lambda b: (b["low"], b["high"]))(delta_bounds({"R": [Residue(1, None, None)]})) == (-1.0, 1.0)
+
+
+def test_rule_with_only_unresolved_reference_is_optional():
+    rules = {"A": [Residue(1, 0, 0)], "B": [Residue(None, 1, 0)]}
+    b = delta_bounds(rules)
+    assert (b["low"], b["high"], b["rules_unresolved_only"]) == (0.0, 0.5, 1)
+
+
+def test_no_possible_positive_is_undefined_not_zero():
+    b = delta_bounds({"A": [Residue(0, 1, 0)], "B": [Residue(0, 0, 0)]})
+    assert b["low"] is None and b["high"] is None and b["rules_without_positives"] == 2
+
+
+def test_decision_rule():
+    from mtm.confirmatory import decide
+    clear = {f"R{i}": [Residue(1, 1, 0)] for i in range(30)}                   # mutation finds what deletion misses
+    assert decide(clear, reps=300)["verdict"] == "benefit"
+    tie = {f"R{i}": [Residue(1, 1, 1)] for i in range(30)}
+    assert decide(tie, reps=300)["verdict"] == "equivalence"
+    open_ = {f"R{i}": [Residue(1, 1, 1), Residue(None, None, None)] for i in range(30)}   # unresolved half
+    d = decide(open_, reps=300)
+    assert d["identification"]["low"] < 0 < d["identification"]["high"] and d["verdict"] == "inconclusive"
+    assert decide({"A": [Residue(0, 1, 0)]}, reps=50)["verdict"] is None

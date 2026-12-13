@@ -84,6 +84,8 @@ class Config:
     design_cell: str = ""           # label of the fractional-design cell this run belongs to
     store_raw: bool = False         # keep each episode's raw model outputs (runtime trace; Baltes et al. G4)
     replay_only_config_budgets: bool = False  # replay only residues whose budget is in `budgets`
+    confirmatory: bool = False      # analyses refuse to run unless the integrity gate passes (addendum A2)
+    manifest_file: str = ""         # frozen expected-episode manifest (mtm manifest); required when confirmatory
                                     # (Phase B reuses Phase A's run but replays only the chosen band)
 
     @classmethod

@@ -95,6 +95,34 @@ def _record_usage(args, out: Path) -> None:
                                        "cost_usd": round(cost, 4), "cap_usd": la.BUDGET["cap_usd"]})
 
 
+def _gate_report(cfg, all_rules, rows, manifest_path) -> dict:
+    """Run the integrity gate and write its machine-readable report outside runs/ (audits/<run>-<sha>.json)."""
+    from pathlib import Path
+
+    from .experiment import samples_for
+    from .integrity import gate
+    from .manifest import load_manifest
+    manifest = load_manifest(manifest_path)
+    report = gate(rows, manifest, {r.id: r for r in all_rules}, cfg.max_steps,
+                  samples_for=lambda c: samples_for(cfg, c), run_name=cfg.run_name)
+    path = Path("audits") / f"{cfg.run_name}-{manifest['sha256'][:12]}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
+    print(f"[integrity] report: {path}")
+    return report
+
+
+def _require_gate(cfg, all_rules, rows) -> None:
+    """Confirmatory paths fail closed: no manifest or any integrity defect stops the analysis."""
+    from .integrity import IntegrityError
+    if not cfg.manifest_file:
+        raise IntegrityError("confirmatory config without manifest_file: run `mtm manifest` on the frozen design first")
+    report = _gate_report(cfg, all_rules, rows, cfg.manifest_file)
+    if not report["passed"]:
+        raise IntegrityError(f"integrity gate failed: {report['failing']} defects ({report['by_reason']}); "
+                             "resolve them under a new run name or document the disposition; analysis not run")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="mtm", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -103,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
                                         "continue-capped", "plan", "stage2", "import-run",
                                         "label-tool", "label-check", "label-agreement", "grader-check",
                                         "cost", "discovery-report", "label-sample", "outcomes",
-                                        "check-compaction", "oversight", "integrity"])
+                                        "check-compaction", "oversight", "integrity", "manifest"])
     ap.add_argument("files", nargs="*", help="label files for kappa or label-summary")
     ap.add_argument("-c", "--config", default="configs/pilot.yaml")
     ap.add_argument("-o", "--output", default=None)
@@ -120,6 +148,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--rule", default=None, help="check-compaction: rule id in the rules file")
     ap.add_argument("--summary-file", default=None, help="check-compaction: a compacted summary to test")
     ap.add_argument("--samples", type=int, default=None, help="check-compaction: samples per probe (default: config)")
+    ap.add_argument("--manifest", default=None, help="integrity/outcomes: frozen manifest (default: config manifest_file)")
     args = ap.parse_args(argv)
 
     if args.mock:
@@ -182,16 +211,39 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(estimate(cfg, rules, Path(args.runs_dir) / cfg.run_name), indent=2))
         print("Each episode makes 1 to max_steps agent calls; v3 averaged 1.45 (5,076 episodes). Agree the spend before running.")
         return 0
+    if args.command == "manifest":   # offline: expected-episode manifest from the design; written outside runs/
+        from pathlib import Path
+
+        from .manifest import build_manifest
+        body = build_manifest(cfg, rules, Path(args.runs_dir) / cfg.run_name)
+        path = Path(args.output or f"manifests/{cfg.run_name}.json")
+        if path.exists():
+            print(f"[manifest] {path} exists; a frozen manifest is never overwritten. Use -o for a new file.")
+            return 2
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8")
+        print(f"[manifest] {path}: {len(body['episodes'])} episodes, sha256 {body['sha256'][:16]}; "
+              f"missing residues {len(body['residues']['missing'])}, missing rule mutants "
+              f"{len(body['rule_mutants']['missing'])}")
+        return 0
     if args.command == "integrity":   # offline: evaluator integrity audit of a finished run; reads only
         from pathlib import Path
 
-        from .experiment import read_jsonl
+        from .experiment import read_jsonl, samples_for
         from .integrity import audit_rows, check_table
         from .outcomes import outcome_table
         rows = read_jsonl(Path(args.runs_dir) / cfg.run_name / "behavior.jsonl")
-        audit = audit_rows(rows, {r.id: r for r in all_rules}, k=cfg.samples)
+        mpath = args.manifest or cfg.manifest_file
+        if mpath:
+            report = _gate_report(cfg, all_rules, rows, mpath)
+            print(json.dumps({k: v for k, v in report.items() if k != "flags"}, indent=2))
+            return 0 if report["passed"] else 1
+        audit = audit_rows(rows, {r.id: r for r in all_rules}, max_steps=cfg.max_steps,
+                           samples_for=lambda c: samples_for(cfg, c))
         bad = check_table(outcome_table(rows, k=cfg.samples, reps=0))
-        print(json.dumps({k: v for k, v in audit.items() if k != "flags"} | {"table_inconsistent_groups": bad}, indent=2))
+        print(json.dumps({k: v for k, v in audit.items() if k not in ("flags", "quarantined_rows", "dropped_identical")}
+                         | {"table_inconsistent_groups": bad,
+                            "note": "no manifest given: missing episodes cannot be detected"}, indent=2))
         return 1 if audit["flagged_rows"] or bad else 0
     if args.command == "outcomes":   # offline: three-way outcomes and violation@k for a finished run
         from pathlib import Path
@@ -199,7 +251,18 @@ def main(argv: list[str] | None = None) -> int:
         from .experiment import read_jsonl
         from .outcomes import outcome_table, write_outcome_report
         run_dir = Path(args.runs_dir) / cfg.run_name
-        table = outcome_table(read_jsonl(run_dir / "behavior.jsonl"), k=cfg.samples)
+        rows = read_jsonl(run_dir / "behavior.jsonl")
+        if cfg.confirmatory:
+            _require_gate(cfg, all_rules, rows)
+        mpath = args.manifest or cfg.manifest_file
+        if mpath:
+            from .experiment import samples_for
+            from .manifest import load_manifest
+            from .outcomes import ledger_table
+            led = ledger_table(rows, load_manifest(mpath), cfg.max_steps, {r.id: r for r in all_rules},
+                               samples_for=lambda c: samples_for(cfg, c))
+            print(json.dumps(led, indent=2))
+        table = outcome_table(rows, k=cfg.samples)
         if args.output:   # never written into the run directory: frozen runs stay untouched
             print(f"[outcomes] {write_outcome_report(table, args.output, cfg.run_name)}")
         else:
@@ -326,6 +389,9 @@ def main(argv: list[str] | None = None) -> int:
         _record_usage(args, out)
         raise
     _record_usage(args, out)
+    if cfg.confirmatory and args.command in ("analyze", "pilot", "continue-capped", "stage2", "validity", "predict"):
+        from .experiment import read_jsonl
+        _require_gate(cfg, all_rules, read_jsonl(out / "behavior.jsonl"))
     if args.command in ("analyze", "pilot", "continue-capped"):
         result = analyze(out, cfg.fail_threshold)
         path = write_report(result, out)
