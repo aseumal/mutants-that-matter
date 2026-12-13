@@ -375,3 +375,13 @@ Q1 artifact package, after TARA, in order:
   `runs/` hashes need the author's machine.
 - Author decisions now: discovery gate (numeric, before Phase B; recommended ≥ 20 partial faults, ≥ 10 rules,
   ≥ 2 trajectories), budget sweep units, plus the earlier [DECIDE] items in the protocol draft.
+
+## Offline progress, 13 Dec (afternoon)
+- `mtm integrity` + `mtm/integrity.py`: evaluator audit (missing fields, null/str verdicts, duplicates, sample range,
+  truncated traces, verdict mismatch on regrade, unknown rules, inconsistent tables); fault-injection tests in
+  `tests/test_integrity.py`. Mock pilot passes clean.
+- `mtm outcomes` now reports intended / completed / unknown per group and fixed-denominator violation bounds.
+- v2.4 draft of `paper/main_v2_reframed.tex` (commit 6d27ad5, for author review): STOP per run, replication
+  principal (4/72 vs 0/72, Fisher p = .12), no pooled test; Appendix F tag fixed.
+- Helper kit: `docs/helpers/HELPER_KIT.md`, `docs/helpers/reference_probes_TEMPLATE.csv`, blinded grader sheet
+  `docs/review/grader_review_BLIND.csv` (`scripts/make_blind_grader_sheet.py`) for an independent second reviewer.
