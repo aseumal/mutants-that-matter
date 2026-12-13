@@ -23,13 +23,18 @@ from mtm.rules import load_rules
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "configs" / "discovery_v2"
 HAIKU_PRICE = (0.10, 0.50)   # USD per MTok, prompts <= 100k tokens (Anthropic pricing page, checked 2026-11-29)
+# Qwen3.8 27B pinned to DeepInfra on OpenRouter: list price before its temporary 25% discount
+# (0.15 / 1.875 shown on the OpenRouter providers page, checked 2026-12-13). Conservative on purpose.
+OPEN_A_PRICE = (0.20, 2.50)
+OPEN_A_SERVING = ("MTM_BASE_URL=https://openrouter.ai/api/v1  MTM_REASONING=none  "
+                  "MTM_PROVIDER_ORDER=deepinfra  (fallbacks off; see docs/research/MULTIMODEL_STEP1.md)")
 
 
 def base(model_key: str, cell: dict, phase: str) -> dict:
     turns, pad = HISTORY[cell["history"]]
     label, provider, model_id, open_w = MODELS[model_key]
     rules = K1_RULES if cell["rules_per_session"] == 1 else DISCOVERY_RULES
-    price = HAIKU_PRICE if model_key == "haiku" else (0.0, 0.0)
+    price = HAIKU_PRICE if model_key == "haiku" else OPEN_A_PRICE
     return {
         "run_name": f"disc2-{model_key}-{cell['cell'].split('-')[0].lower()}",
         "design_cell": cell["cell"],
@@ -85,11 +90,16 @@ def main() -> None:
                              price_out=HAIKU_PRICE[1], compaction_only=True)
                 if model_key == "haiku":
                     data["spend_cap_usd"] = max(1.0, math.ceil(est_a["cost_usd"] * 1.5 * 100) / 100)
+                else:
+                    est_o = cost(cfg, rules, Path("runs") / cfg.run_name, price_in=OPEN_A_PRICE[0],
+                                 price_out=OPEN_A_PRICE[1], compaction_only=True)
+                    data["spend_cap_usd"] = max(1.0, math.ceil(est_o["cost_usd"] * 1.5 * 100) / 100)
                 turns, pad = HISTORY[cell["history"]]
                 note = ("PHASE A = COMPACTION ONLY: run `mtm compact -c <this file>`, then "
                         "`mtm discovery-report` and `mtm label-sample`. Replay settings below apply in Phase B.")
                 if open_w:
-                    note += " OPEN-WEIGHT CANDIDATE: confirm the slug is served and the weights are published; set prices."
+                    note += (" OPEN-WEIGHT (verified 2026-12-13; re-check price and that DeepInfra serves the snapshot "
+                             "just before running). Serving: " + OPEN_A_SERVING)
                 header = HEADER.format(phase=phase, label=label, provider=provider, model_id=model_id,
                                        cell=cell["cell"], k=cell["rules_per_session"], history=cell["history"],
                                        tok=est_a["compaction_input_tokens"] // max(1, est_a["compaction_calls"]),

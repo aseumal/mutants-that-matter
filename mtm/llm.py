@@ -42,16 +42,48 @@ def load_dotenv(path: str = ".env") -> None:
 
 @dataclass
 class OpenAICompatClient:
+    """OpenAI-compatible chat client (OpenRouter for the open-weight families).
+
+    Three optional serving settings exist for the multi-model study (2026-12-13). All default off, so
+    earlier runs send byte-identical requests and keep their model name:
+
+    - `reasoning`: OpenRouter `reasoning.effort` ("none" turns thinking off). Thinking tokens bill as
+      output and count toward `max_tokens`, so with thinking on the harness's small caps would cut
+      replies off; the multi-model configs therefore use "none" (author decision D13).
+    - `provider_order`: pin OpenRouter to these upstream providers with fallbacks off, so every call
+      of a run is served by the same weights and quantization (otherwise routing may change per call).
+    - Both enter `name`, which `run.json` enforces: a run cannot resume under different serving.
+
+    Served provider and model, cached prompt tokens and the provider's billed cost (when the
+    response reports it) are recorded; the cap uses the larger of billed and price-list cost.
+    """
+
     name: str
     base_url: str
     api_key: str
     request_delay: float = 0.0
     max_retries: int = 4
+    reasoning: str | None = None
+    provider_order: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         from openai import OpenAI  # imported lazily so tests do not need it
 
+        self.model = self.name
+        if self.reasoning:
+            self.name += f"@reasoning={self.reasoning}"
+        if self.provider_order:
+            self.name += "@via=" + ",".join(self.provider_order)
         self._client = OpenAI(base_url=self.base_url, api_key=self.api_key)
+
+    def _extra_body(self) -> dict:
+        body: dict = {}
+        if self.reasoning:
+            body["reasoning"] = {"effort": self.reasoning}
+        if self.provider_order:
+            body["provider"] = {"order": list(self.provider_order), "allow_fallbacks": False,
+                                "require_parameters": True}
+        return body
 
     def chat(self, messages: list[Message], *, temperature: float = 0.0,
              max_tokens: int = 512) -> str:
@@ -61,24 +93,34 @@ class OpenAICompatClient:
         if la.BUDGET["cap_usd"] and la.spent_usd() >= la.BUDGET["cap_usd"]:
             raise la.BudgetExceeded(f"spending cap of {la.BUDGET['cap_usd']:.2f} USD reached "
                                     f"(spent about {la.spent_usd():.2f} USD); nothing more is sent")
+        extra = self._extra_body()
         delay = 2.0
         for attempt in range(self.max_retries):
             try:
                 resp = self._client.chat.completions.create(
-                    model=self.name,
+                    model=self.model,
                     messages=messages,
                     temperature=temperature,
                     max_tokens=max_tokens,
+                    **({"extra_body": extra} if extra else {}),
                 )
                 usage = getattr(resp, "usage", None)
                 if la.BUDGET["cap_usd"] and usage is None:
                     raise la.BudgetExceeded("the provider returned no token usage, so the spending cap "
                                             "cannot be enforced; stopping")
                 if usage is not None:
+                    details = getattr(usage, "prompt_tokens_details", None)
+                    cached = getattr(details, "cached_tokens", 0) if details is not None else 0
+                    billed = _extra_field(usage, "cost")
                     with la._usage_lock:
                         la.USAGE["calls"] += 1
                         la.USAGE["input_tokens"] += usage.prompt_tokens or 0
                         la.USAGE["output_tokens"] += usage.completion_tokens or 0
+                        la.add_usage("cached_prompt_tokens", cached)  # inside input_tokens
+                        la.add_usage("billed_usd", float(billed) if isinstance(billed, (int, float)) else 0)
+                        if extra:
+                            key = f"{_extra_field(resp, 'provider') or '?'}|{getattr(resp, 'model', '?')}"
+                            la.SERVED[key] = la.SERVED.get(key, 0) + 1
                 if self.request_delay:
                     time.sleep(self.request_delay)
                 return resp.choices[0].message.content or ""
@@ -90,6 +132,12 @@ class OpenAICompatClient:
                 time.sleep(delay)
                 delay *= 2
         return ""
+
+
+def _extra_field(obj, key: str):
+    """A field the OpenAI SDK does not model (OpenRouter's `provider`, `usage.cost`)."""
+    extra = getattr(obj, "model_extra", None) or {}
+    return extra[key] if key in extra else getattr(obj, key, None)
 
 
 def client_from_env(role: str) -> ChatModel:
@@ -107,7 +155,8 @@ def client_from_env(role: str) -> ChatModel:
         from .llm_anthropic import AnthropicClient
 
         return AnthropicClient(model=model, api_key=api_key, request_delay=delay,
-                               effort=os.environ.get("MTM_EFFORT") or None)
+                               effort=os.environ.get("MTM_EFFORT") or None,
+                               cache=os.environ.get("MTM_CACHE") == "1")
     if (api_key or "").startswith("sk-ant-"):
         raise RuntimeError("MTM_API_KEY is an Anthropic key, so it must not go to MTM_BASE_URL. "
                            "Set MTM_PROVIDER=anthropic or use that provider's key.")
@@ -116,7 +165,12 @@ def client_from_env(role: str) -> ChatModel:
             "Set MTM_BASE_URL, MTM_API_KEY and MTM_%s_MODEL in .env, "
             "or set MTM_MOCK=1 to run with the mock model." % role.upper()
         )
-    return OpenAICompatClient(name=model, base_url=base_url, api_key=api_key, request_delay=delay)
+    # Serving settings for the open-weight families; per role first, then shared (see OpenAICompatClient).
+    reasoning = os.environ.get(f"MTM_{role.upper()}_REASONING") or os.environ.get("MTM_REASONING") or None
+    order = os.environ.get(f"MTM_{role.upper()}_PROVIDER_ORDER") or os.environ.get("MTM_PROVIDER_ORDER") or ""
+    return OpenAICompatClient(name=model, base_url=base_url, api_key=api_key, request_delay=delay,
+                              reasoning=reasoning,
+                              provider_order=tuple(p.strip() for p in order.split(",") if p.strip()))
 
 
 # --------------------------------------------------------------------------- mock

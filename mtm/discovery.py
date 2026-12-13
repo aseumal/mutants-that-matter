@@ -55,7 +55,8 @@ MODELS = {
     # key: (label, provider, model id, open weights?). Open-weight ids are candidates: confirm the
     # slug is served and that the weights are actually published before any run.
     "haiku": ("Claude Haiku 5.5 (closed)", "anthropic", "claude-haiku-5-5", False),
-    "open-a": ("Open-weight model A (candidate: Qwen3.6-27B)", "openai", "qwen/qwen3.6-27b", True),
+    # 2026-12-13: Qwen3.8 27B (open weights, OpenRouter), dated snapshot so the weights cannot move under the run.
+    "open-a": ("Qwen3.8 27B (open weights, snapshot 2026-08-14)", "openai", "qwen/qwen3.8-27b-20260814", True),
 }
 
 

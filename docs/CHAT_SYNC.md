@@ -425,3 +425,19 @@ Q1 artifact package, after TARA, in order:
   citations. Not verified, so not cited: author list of arXiv 2608.11242 ("Lost in Context Compaction").
 - Forward-citation check found no mutation-testing work on compaction; L32 (arXiv 2612.09551) independently
   replicates "restated rule protects" and "compaction approaches the no-rule rate".
+
+## Multi-model step 1 prepared (13 Dec, evening; NOT run)
+- Author: "lets start multiple model". Step 1 = Qwen only, the same in every tier, so D8 stays open.
+- Correction: DeepSeek is the held-out agent family; no development or qualification runs before lock
+  (MULTIMODEL_DESIGN §6). The earlier "qualify Qwen and DeepSeek now" was wrong.
+- Verified 13 Dec (OpenRouter pages): Qwen3.8 27B dated snapshot `qwen/qwen3.8-27b-20260814`, open weights; output
+  price ~1.25–3.20 USD/MTok by provider (the budget report's "≤ $0.50" was wrong; re-estimate from step 1 usage).
+  Cap price 0.20 / 2.50 (DeepInfra undiscounted). DeepSeek V4.1 Flash still listed.
+- Harness (default off, fingerprints unchanged): thinking off and provider pinning for OpenRouter (enter the model
+  name in run.json), served-provider and billed-cost logging, Claude prompt caching with correct cache costing.
+  Batching deferred to before confirmatory runs (multi-step episodes need restructuring; step 1 costs ~$2).
+- Configs: `configs/multimodel/qual-qwen-agent.yaml` (720 episodes, thresholds Q1–Q4 fixed in
+  docs/research/MULTIMODEL_STEP1.md §3) and `configs/discovery_v2/phaseA/disc2-open-a-{a..e}.yaml` (Qwen compactor).
+  Expected ~$2, caps $6 total. New decisions D13 (thinking off), D14 (pin provider), D15 (approve the spend).
+- Before running: note to Ajay (he asked for the matched-context check before adding models); OpenRouter key in .env
+  on the author's machine; Claude Code runs the commands in MULTIMODEL_STEP1 §4.

@@ -88,6 +88,8 @@ First read `docs/CHAT_SYNC.md` (latest sections at the end), then the V3.1 worki
 - `docs/research/literature_gap_matrix.md` (+ search and screening logs; first pass, 36 records)
 - Manuscript working draft: `paper/main_v2_reframed.tex` v2.4 (STOP per run, related work, bounds wording), pending
   author approval (D2). Confirmatory configs must set `confirmatory: true` + `manifest_file` (fail-closed gate).
+- Multi-model step 1 (Qwen qualification + Phase A on Qwen) is PREPARED, NOT RUN: `docs/research/MULTIMODEL_STEP1.md`
+  (needs D15 spend approval and an OpenRouter key; DeepSeek is held out: no runs before lock).
 - TARA cohort material: seeds only; never put participant names in this repository.
 Nothing is blocked on code; everything paid is blocked on human review (12 spans, 60 grader verdicts, labels).
 

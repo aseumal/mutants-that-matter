@@ -89,9 +89,18 @@ def _record_usage(args, out: Path) -> None:
         return
     import datetime as _dt
     from .experiment import append_jsonl
-    cost = (usage["input_tokens"] * la.BUDGET["input_per_mtok"] + usage["output_tokens"] * la.BUDGET["output_per_mtok"]) / 1e6
+    listed = la.listed_cost(usage)
+    cost = max(listed, usage.get("billed_usd", 0.0))
+    # new keys only when non-zero, so usage rows of earlier runs keep their shape
+    extra = {k: v for k, v in usage.items() if k not in ("calls", "input_tokens", "output_tokens")}
+    row = {k: usage[k] for k in ("calls", "input_tokens", "output_tokens")}
+    row.update({k: v for k, v in extra.items() if v})
+    if la.SERVED:
+        row["served"] = dict(la.SERVED)
+    if usage.get("billed_usd"):
+        row["listed_cost_usd"] = round(listed, 4)
     append_jsonl(out / "usage.jsonl", {"command": args.command, "config": args.config,
-                                       "at": _dt.datetime.now().isoformat(timespec="seconds"), **usage,
+                                       "at": _dt.datetime.now().isoformat(timespec="seconds"), **row,
                                        "cost_usd": round(cost, 4), "cap_usd": la.BUDGET["cap_usd"]})
 
 

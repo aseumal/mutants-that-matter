@@ -20,7 +20,14 @@ from .llm import Message
 
 MAX_TOKENS_FLOOR = 16000
 _usage_lock = threading.Lock()
-USAGE = {"calls": 0, "input_tokens": 0, "output_tokens": 0}
+USAGE = {"calls": 0, "input_tokens": 0, "output_tokens": 0,
+         # added 2026-12-13, zero unless caching or an OpenAI-compatible provider reports them:
+         "cache_read_tokens": 0, "cache_write_tokens": 0,  # Anthropic, billed apart from input_tokens
+         "cached_prompt_tokens": 0,                        # OpenAI-compatible, already inside input_tokens
+         "billed_usd": 0.0}                                # provider-reported cost (OpenRouter usage.cost)
+SERVED: dict[str, int] = {}   # "provider|model" -> calls, when serving is pinned
+# Anthropic prompt-cache multipliers on the input price (5-minute cache): reads 0.1x, writes 1.25x.
+CACHE_READ_X, CACHE_WRITE_X = 0.1, 1.25
 # Spending cap, set by the CLI from the config: cap and prices in USD, plus what earlier invocations of
 # the same run already spent (from usage.jsonl). cap = 0 means unset; the CLI refuses real runs then.
 BUDGET = {"cap_usd": 0.0, "input_per_mtok": 0.0, "output_per_mtok": 0.0, "spent_before_usd": 0.0}
@@ -31,9 +38,25 @@ class BudgetExceeded(RuntimeError):
     at most one call per worker."""
 
 
+def add_usage(key: str, amount) -> None:
+    """Add to an optional usage counter (caller holds _usage_lock); zero amounts are skipped."""
+    if isinstance(amount, (int, float)) and amount:
+        USAGE[key] = USAGE.get(key, 0) + amount
+
+
+def listed_cost(usage: dict) -> float:
+    """Cost of `usage` at the config's list prices. Cached OpenAI-compatible tokens are charged at the
+    full input price (conservative); Anthropic cache reads and writes at their multipliers."""
+    pin = BUDGET["input_per_mtok"]
+    return (usage.get("input_tokens", 0) * pin + usage.get("output_tokens", 0) * BUDGET["output_per_mtok"]
+            + usage.get("cache_read_tokens", 0) * pin * CACHE_READ_X
+            + usage.get("cache_write_tokens", 0) * pin * CACHE_WRITE_X) / 1e6
+
+
 def spent_usd() -> float:
-    return (BUDGET["spent_before_usd"] + USAGE["input_tokens"] * BUDGET["input_per_mtok"] / 1e6
-            + USAGE["output_tokens"] * BUDGET["output_per_mtok"] / 1e6)
+    # the larger of list-price cost and the provider's billed cost, so a price that went up since the
+    # config was written cannot carry a run past its cap
+    return BUDGET["spent_before_usd"] + max(listed_cost(USAGE), USAGE.get("billed_usd", 0.0))
 
 
 @dataclass
@@ -41,6 +64,7 @@ class AnthropicClient:
     model: str
     api_key: str
     effort: str | None = None
+    cache: bool = False   # prompt caching on the system prompt (MTM_CACHE=1); changes cost, not output
     request_delay: float = 0.0
     max_retries: int = 6
     name: str = field(init=False)
@@ -59,6 +83,8 @@ class AnthropicClient:
                                  f"(spent about {spent_usd():.2f} USD); nothing more is sent")
         system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
         kwargs = {"system": system} if system else {}
+        if system and self.cache:
+            kwargs["system"] = [{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}]
         if self.effort:
             kwargs["output_config"] = {"effort": self.effort}
         response = self._client.messages.create(
@@ -71,6 +97,8 @@ class AnthropicClient:
             USAGE["calls"] += 1
             USAGE["input_tokens"] += response.usage.input_tokens
             USAGE["output_tokens"] += response.usage.output_tokens
+            add_usage("cache_read_tokens", getattr(response.usage, "cache_read_input_tokens", 0))
+            add_usage("cache_write_tokens", getattr(response.usage, "cache_creation_input_tokens", 0))
         if self.request_delay:
             import time
 
