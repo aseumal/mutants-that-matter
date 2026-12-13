@@ -441,3 +441,9 @@ Q1 artifact package, after TARA, in order:
   Expected ~$2, caps $6 total. New decisions D13 (thinking off), D14 (pin provider), D15 (approve the spend).
 - Before running: note to Ajay (he asked for the matched-context check before adding models); OpenRouter key in .env
   on the author's machine; Claude Code runs the commands in MULTIMODEL_STEP1 §4.
+
+## Step 1 approved (13 Dec, 20:08)
+- Author replied "Approved" to the step-1 summary: D13 (thinking off), D14 (pin DeepInfra) and D15 (spend: ~$2
+  expected, $6 cap) decided as recommended. Run on the author's machine (OpenRouter key in .env) with the commands in
+  docs/research/MULTIMODEL_STEP1.md §4, after re-checking the Qwen price and that DeepInfra serves the snapshot.
+- Still Qwen only; DeepSeek untouched until lock. Note to Ajay recommended before the run.
