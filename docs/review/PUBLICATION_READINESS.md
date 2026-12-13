@@ -11,7 +11,7 @@ independent validation is listed separately.
 | 12 span reviews | **Not started** | `docs/review/feasibility_spans_REVIEW.csv` (0/12) | Author |
 | Independent grader review and requalification | **Not started** | 0/60 author verdicts; no second reviewer yet | Author + reviewer |
 | Returned labels and agreement | **Waiting** | Not in repository | Annotators |
-| Systematic literature review | **Not started** (protocol drafted) | `docs/research/LITERATURE_SEARCH_PROTOCOL.md` | Execute searches, screen, extract |
+| Systematic literature review | **First pass done** (13 Dec): 10 logged queries, 31 records screened, novelty verdict | `docs/research/search_log.csv`, `screening_log.csv`, `literature_gap_matrix.md` | Direct database queries, forward citations, full texts of L05–L07 and L09, second screener |
 | Multi-model design, power, budget | Drafted | `docs/research/MULTIMODEL_DESIGN.md`, `reports/power_and_budget_multimodel.md` | Author decisions D8, D9; verify model IDs and prices at lock |
 | Reproducible paper tables from frozen results | **Not started** | — | Results contract and discrepancy tests |
 | Protocol freeze and registration | Not started | `protocol/confirmatory_v3_DRAFT.md` (draft) | D1–D11, held-out rules, reference probes, manifest |

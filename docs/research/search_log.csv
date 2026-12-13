@@ -1,0 +1,12 @@
+date,source,query_id,exact_query,results_returned,notes
+2026-12-13,web search (general index),Q1,mutation testing system prompt guardrail LLM agent mutants validity real faults,9,extended mode
+2026-12-13,web search (general index),Q2,context compaction summarization agent forgets safety rules constraints instructions arXiv 2026,9,extended mode
+2026-12-13,web search (general index),Q3,instruction adherence degradation long context multi-turn agent rules decay drift benchmark,9,extended mode
+2026-12-13,web search (general index),Q2b,"""Governance Decay"" compaction OR ""Compaction Cliff"" OR ""Lost in Compaction"" agent safety constraints 2026 arXiv",9,forward snowball from Chen 2026
+2026-12-13,web search (general index),Q1b,prompt mutation testing LLM evaluation suite mutation score validated against real failures muteval,9,extended mode
+2026-12-13,web search (general index),Q5,ablate system prompt instruction removal baseline testing instruction adherence LLM agent evaluation deletion baseline,10,extended mode
+2026-12-13,web search (general index),Q4,are mutants a valid substitute for real faults deep learning OR machine learning OR LLM replication 2025 2026,9,extended mode
+2026-12-13,web search (general index),Q1c,mutants compaction residues synthetic policy faults natural guardrail failures LLM agent coupling,9,direct novelty check; only this repository and known compaction papers returned
+2026-12-13,"web search restricted to dl.acm.org, ieeexplore.ieee.org, link.springer.com",Q4b,mutation testing prompts large language models empirical study real faults,10,
+2026-12-13,web search restricted to arxiv.org,Q6,safety evaluation measurement validity LLM agents grader reliability missing outcomes 2026,10,
+2026-12-13,TARA R2 2026 cohort decks and one-page reports (10 cities),SEED,reference lists of the closest cohort projects,n/a,seed list only; cohort work is not cited as evidence; participant names kept out of this repository

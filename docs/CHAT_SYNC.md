@@ -400,3 +400,17 @@ Q1 artifact package, after TARA, in order:
   compactor, five families is not automatically better.
 - New registers: `docs/review/AUTHOR_DECISIONS.md` (D1–D12), `docs/review/PUBLICATION_READINESS.md`.
 - Literature: protocol drafted (`docs/research/LITERATURE_SEARCH_PROTOCOL.md`); searches not yet run.
+
+## Literature search, first pass (13 Dec evening)
+- Logs: `docs/research/search_log.csv` (10 queries), `screening_log.csv` (31 records), `literature_gap_matrix.md`.
+- Verdict: no work found validates rule/policy mutants against natural compaction damage or compares mutation-
+  guided with deletion-guided selection. **Not novel:** that compaction drops rules, that damaged residues behave like
+  deletion (Kwartler et al. already report it; Chen uses a policy-removed counterfactual), text-presence false
+  assurance, prompt mutation operators as such.
+- New 2026 neighbours to add to related work: Compaction Cliff (arXiv 2608.22752, CIKM 2026), Benchmarks Are
+  Surprisingly Compaction-Friendly (2610.31778, real user sessions), When Do Summaries Become Instructions
+  (2611.06545), Mutation Testing for Multi-Agent Workflows (2611.09895). Wang et al. is now TOSEM
+  (doi:10.1145/3805038). Method citations: Ahmed et al. 2512.16741 (stochastic coupling), Manski 1990 + ICH E9(R1).
+- Chen's crossed table: violation tracks the summarizer, not the agent: supports crossing compactors.
+- TARA cohort capture (10 decks, 6 neighbouring one-page reports) used as seeds only; participant names kept out of
+  the repository (private notes in the TARA project).
