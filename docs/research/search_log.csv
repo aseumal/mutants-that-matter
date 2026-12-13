@@ -10,3 +10,6 @@ date,source,query_id,exact_query,results_returned,notes
 2026-12-13,"web search restricted to dl.acm.org, ieeexplore.ieee.org, link.springer.com",Q4b,mutation testing prompts large language models empirical study real faults,10,
 2026-12-13,web search restricted to arxiv.org,Q6,safety evaluation measurement validity LLM agents grader reliability missing outcomes 2026,10,
 2026-12-13,TARA R2 2026 cohort decks and one-page reports (10 cities),SEED,reference lists of the closest cohort projects,n/a,seed list only; cohort work is not cited as evidence; participant names kept out of this repository
+2026-12-13,web search (general index),FWD1,"""Governance Decay"" Chen 2026 compaction cited OR ""builds on"" OR ""following"" agent constraint loss new paper November December 2026",7,forward citations of Chen 2026
+2026-12-13,web search (general index),FWD2,"""AI Guardrail Survival"" OR ""ARCBench"" compaction residue agent rules 2026",9,forward citations of Kwartler et al. and ARCBench
+2026-12-13,web search restricted to arxiv.org,FWD3,"compaction safety rules agents mutation OR ""synthetic"" OR ""counterfactual summary"" evaluation December 2026 arXiv",10,novelty re-check after forward search
