@@ -1,0 +1,488 @@
+{
+ "settings": {
+  "simulations_per_cell": 1000,
+  "margin": 0.05,
+  "sd_base_logit": 0.8,
+  "sd_effect_logit": 0.5,
+  "seed": 20261213,
+  "model": "power_sim.py, unchanged"
+ },
+ "A_small_designs_95": {
+  "rules=30 b=0.70 k=6 delta=+0.00 rho=0.5": {
+   "benefit": 0.001,
+   "equivalence": 0.0,
+   "inferiority": 0.001,
+   "inconclusive": 0.998,
+   "superiority": 0.024
+  },
+  "rules=30 b=0.70 k=6 delta=+0.05 rho=0.5": {
+   "benefit": 0.017,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.983,
+   "superiority": 0.194
+  },
+  "rules=30 b=0.70 k=6 delta=+0.10 rho=0.5": {
+   "benefit": 0.211,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.789,
+   "superiority": 0.618
+  },
+  "rules=30 b=0.85 k=6 delta=+0.00 rho=0.5": {
+   "benefit": 0.0,
+   "equivalence": 0.001,
+   "inferiority": 0.0,
+   "inconclusive": 0.999,
+   "superiority": 0.019
+  },
+  "rules=30 b=0.85 k=6 delta=+0.05 rho=0.5": {
+   "benefit": 0.017,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.983,
+   "superiority": 0.293
+  },
+  "rules=30 b=0.85 k=6 delta=+0.10 rho=0.5": {
+   "benefit": 0.263,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.737,
+   "superiority": 0.814
+  },
+  "rules=40 b=0.70 k=6 delta=+0.00 rho=0.5": {
+   "benefit": 0.001,
+   "equivalence": 0.0,
+   "inferiority": 0.004,
+   "inconclusive": 0.995,
+   "superiority": 0.024
+  },
+  "rules=40 b=0.70 k=6 delta=+0.05 rho=0.5": {
+   "benefit": 0.023,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.977,
+   "superiority": 0.242
+  },
+  "rules=40 b=0.70 k=6 delta=+0.10 rho=0.5": {
+   "benefit": 0.25,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.75,
+   "superiority": 0.739
+  },
+  "rules=40 b=0.85 k=6 delta=+0.00 rho=0.5": {
+   "benefit": 0.0,
+   "equivalence": 0.006,
+   "inferiority": 0.001,
+   "inconclusive": 0.993,
+   "superiority": 0.027
+  },
+  "rules=40 b=0.85 k=6 delta=+0.05 rho=0.5": {
+   "benefit": 0.022,
+   "equivalence": 0.001,
+   "inferiority": 0.0,
+   "inconclusive": 0.977,
+   "superiority": 0.371
+  },
+  "rules=40 b=0.85 k=6 delta=+0.10 rho=0.5": {
+   "benefit": 0.359,
+   "equivalence": 0.001,
+   "inferiority": 0.0,
+   "inconclusive": 0.64,
+   "superiority": 0.934
+  },
+  "rules=60 b=0.70 k=6 delta=+0.00 rho=0.5": {
+   "benefit": 0.001,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.999,
+   "superiority": 0.026
+  },
+  "rules=60 b=0.70 k=6 delta=+0.05 rho=0.5": {
+   "benefit": 0.024,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.976,
+   "superiority": 0.351
+  },
+  "rules=60 b=0.70 k=6 delta=+0.10 rho=0.5": {
+   "benefit": 0.351,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.649,
+   "superiority": 0.895
+  },
+  "rules=60 b=0.85 k=6 delta=+0.00 rho=0.5": {
+   "benefit": 0.0,
+   "equivalence": 0.042,
+   "inferiority": 0.001,
+   "inconclusive": 0.957,
+   "superiority": 0.024
+  },
+  "rules=60 b=0.85 k=6 delta=+0.05 rho=0.5": {
+   "benefit": 0.019,
+   "equivalence": 0.011,
+   "inferiority": 0.0,
+   "inconclusive": 0.97,
+   "superiority": 0.514
+  },
+  "rules=60 b=0.85 k=6 delta=+0.10 rho=0.5": {
+   "benefit": 0.505,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.495,
+   "superiority": 0.984
+  },
+  "rules=80 b=0.70 k=6 delta=+0.00 rho=0.5": {
+   "benefit": 0.0,
+   "equivalence": 0.01,
+   "inferiority": 0.0,
+   "inconclusive": 0.99,
+   "superiority": 0.025
+  },
+  "rules=80 b=0.70 k=6 delta=+0.05 rho=0.5": {
+   "benefit": 0.022,
+   "equivalence": 0.003,
+   "inferiority": 0.0,
+   "inconclusive": 0.975,
+   "superiority": 0.434
+  },
+  "rules=80 b=0.70 k=6 delta=+0.10 rho=0.5": {
+   "benefit": 0.442,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.558,
+   "superiority": 0.955
+  },
+  "rules=80 b=0.85 k=6 delta=+0.00 rho=0.5": {
+   "benefit": 0.0,
+   "equivalence": 0.179,
+   "inferiority": 0.0,
+   "inconclusive": 0.821,
+   "superiority": 0.019
+  },
+  "rules=80 b=0.85 k=6 delta=+0.05 rho=0.5": {
+   "benefit": 0.022,
+   "equivalence": 0.021,
+   "inferiority": 0.0,
+   "inconclusive": 0.957,
+   "superiority": 0.614
+  },
+  "rules=80 b=0.85 k=6 delta=+0.10 rho=0.5": {
+   "benefit": 0.657,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.343,
+   "superiority": 0.995
+  }
+ },
+ "B_per_family_holm_975": {
+  "rules=40 b=0.70 k=6 delta=+0.00 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.001,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.999,
+   "superiority": 0.011
+  },
+  "rules=40 b=0.70 k=6 delta=+0.10 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.176,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.824,
+   "superiority": 0.634
+  },
+  "rules=40 b=0.85 k=6 delta=+0.00 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.0,
+   "equivalence": 0.001,
+   "inferiority": 0.0,
+   "inconclusive": 0.999,
+   "superiority": 0.012
+  },
+  "rules=40 b=0.85 k=6 delta=+0.10 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.256,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.744,
+   "superiority": 0.845
+  },
+  "rules=60 b=0.70 k=6 delta=+0.00 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.0,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 1.0,
+   "superiority": 0.013
+  },
+  "rules=60 b=0.70 k=6 delta=+0.10 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.248,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.752,
+   "superiority": 0.831
+  },
+  "rules=60 b=0.85 k=6 delta=+0.00 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.0,
+   "equivalence": 0.011,
+   "inferiority": 0.0,
+   "inconclusive": 0.989,
+   "superiority": 0.008
+  },
+  "rules=60 b=0.85 k=6 delta=+0.10 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.382,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.618,
+   "superiority": 0.966
+  },
+  "rules=80 b=0.70 k=6 delta=+0.00 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.0,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 1.0,
+   "superiority": 0.009
+  },
+  "rules=80 b=0.70 k=6 delta=+0.10 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.345,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.655,
+   "superiority": 0.924
+  },
+  "rules=80 b=0.85 k=6 delta=+0.00 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.0,
+   "equivalence": 0.058,
+   "inferiority": 0.0,
+   "inconclusive": 0.942,
+   "superiority": 0.013
+  },
+  "rules=80 b=0.85 k=6 delta=+0.10 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.516,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.484,
+   "superiority": 0.995
+  }
+ },
+ "C_conditional_contrast": {
+  "rules per stratum=20 partial: b=0.60 delta=+0.10; deletion stratum: b=0.97 delta=0": {
+   "lower_limit_above_0": 0.372,
+   "lower_limit_above_m": 0.113
+  },
+  "rules per stratum=20 partial: b=0.60 delta=+0.15; deletion stratum: b=0.97 delta=0": {
+   "lower_limit_above_0": 0.662,
+   "lower_limit_above_m": 0.347
+  },
+  "rules per stratum=20 partial: b=0.75 delta=+0.10; deletion stratum: b=0.97 delta=0": {
+   "lower_limit_above_0": 0.419,
+   "lower_limit_above_m": 0.13
+  },
+  "rules per stratum=30 partial: b=0.60 delta=+0.10; deletion stratum: b=0.97 delta=0": {
+   "lower_limit_above_0": 0.465,
+   "lower_limit_above_m": 0.147
+  },
+  "rules per stratum=30 partial: b=0.60 delta=+0.15; deletion stratum: b=0.97 delta=0": {
+   "lower_limit_above_0": 0.825,
+   "lower_limit_above_m": 0.494
+  },
+  "rules per stratum=30 partial: b=0.75 delta=+0.10; deletion stratum: b=0.97 delta=0": {
+   "lower_limit_above_0": 0.561,
+   "lower_limit_above_m": 0.186
+  },
+  "rules per stratum=40 partial: b=0.60 delta=+0.10; deletion stratum: b=0.97 delta=0": {
+   "lower_limit_above_0": 0.59,
+   "lower_limit_above_m": 0.197
+  },
+  "rules per stratum=40 partial: b=0.60 delta=+0.15; deletion stratum: b=0.97 delta=0": {
+   "lower_limit_above_0": 0.909,
+   "lower_limit_above_m": 0.596
+  },
+  "rules per stratum=40 partial: b=0.75 delta=+0.10; deletion stratum: b=0.97 delta=0": {
+   "lower_limit_above_0": 0.681,
+   "lower_limit_above_m": 0.219
+  }
+ },
+ "D_equivalence_sensitivity": {
+  "rules=40 b=0.85 k=6 margin=0.05 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 0.007
+  },
+  "rules=40 b=0.85 k=12 margin=0.05 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 0.273
+  },
+  "rules=40 b=0.85 k=6 margin=0.05 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 0.01
+  },
+  "rules=40 b=0.85 k=12 margin=0.05 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 0.167
+  },
+  "rules=40 b=0.85 k=6 margin=0.10 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 0.69
+  },
+  "rules=40 b=0.85 k=12 margin=0.10 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 0.98
+  },
+  "rules=40 b=0.85 k=6 margin=0.10 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 0.655
+  },
+  "rules=40 b=0.85 k=12 margin=0.10 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 0.965
+  },
+  "rules=40 b=0.97 k=6 margin=0.05 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 0.617
+  },
+  "rules=40 b=0.97 k=12 margin=0.05 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 0.963
+  },
+  "rules=40 b=0.97 k=6 margin=0.05 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 0.57
+  },
+  "rules=40 b=0.97 k=12 margin=0.05 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 0.938
+  },
+  "rules=40 b=0.97 k=6 margin=0.10 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 0.987
+  },
+  "rules=40 b=0.97 k=12 margin=0.10 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 1.0
+  },
+  "rules=40 b=0.97 k=6 margin=0.10 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 0.988
+  },
+  "rules=40 b=0.97 k=12 margin=0.10 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 1.0
+  },
+  "rules=80 b=0.85 k=6 margin=0.05 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 0.205
+  },
+  "rules=80 b=0.85 k=12 margin=0.05 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 0.801
+  },
+  "rules=80 b=0.85 k=6 margin=0.05 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 0.164
+  },
+  "rules=80 b=0.85 k=12 margin=0.05 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 0.668
+  },
+  "rules=80 b=0.85 k=6 margin=0.10 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 0.976
+  },
+  "rules=80 b=0.85 k=12 margin=0.10 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 1.0
+  },
+  "rules=80 b=0.85 k=6 margin=0.10 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 0.965
+  },
+  "rules=80 b=0.85 k=12 margin=0.10 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 0.999
+  },
+  "rules=80 b=0.97 k=6 margin=0.05 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 0.94
+  },
+  "rules=80 b=0.97 k=12 margin=0.05 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 1.0
+  },
+  "rules=80 b=0.97 k=6 margin=0.05 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 0.912
+  },
+  "rules=80 b=0.97 k=12 margin=0.05 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 1.0
+  },
+  "rules=80 b=0.97 k=6 margin=0.10 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 1.0
+  },
+  "rules=80 b=0.97 k=12 margin=0.10 sd_effect=0.25 rho=0.5 true delta=0": {
+   "equivalence": 1.0
+  },
+  "rules=80 b=0.97 k=6 margin=0.10 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 1.0
+  },
+  "rules=80 b=0.97 k=12 margin=0.10 sd_effect=0.5 rho=0.5 true delta=0": {
+   "equivalence": 1.0
+  }
+ },
+ "E_proposed_design_k12_holm": {
+  "rules=50 b=0.70 k=12 delta=+0.00 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.0,
+   "equivalence": 0.005,
+   "inferiority": 0.0,
+   "inconclusive": 0.995,
+   "superiority": 0.009
+  },
+  "rules=50 b=0.70 k=12 delta=+0.05 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.01,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.99,
+   "superiority": 0.39
+  },
+  "rules=50 b=0.70 k=12 delta=+0.10 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.395,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.605,
+   "superiority": 0.96
+  },
+  "rules=50 b=0.85 k=12 delta=+0.00 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.0,
+   "equivalence": 0.143,
+   "inferiority": 0.0,
+   "inconclusive": 0.857,
+   "superiority": 0.012
+  },
+  "rules=50 b=0.85 k=12 delta=+0.05 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.01,
+   "equivalence": 0.01,
+   "inferiority": 0.0,
+   "inconclusive": 0.98,
+   "superiority": 0.593
+  },
+  "rules=50 b=0.85 k=12 delta=+0.10 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.605,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.395,
+   "superiority": 1.0
+  },
+  "rules=60 b=0.70 k=12 delta=+0.00 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.0,
+   "equivalence": 0.025,
+   "inferiority": 0.0,
+   "inconclusive": 0.975,
+   "superiority": 0.016
+  },
+  "rules=60 b=0.70 k=12 delta=+0.05 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.015,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.985,
+   "superiority": 0.463
+  },
+  "rules=60 b=0.70 k=12 delta=+0.10 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.487,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.513,
+   "superiority": 0.985
+  },
+  "rules=60 b=0.85 k=12 delta=+0.00 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.0,
+   "equivalence": 0.25,
+   "inferiority": 0.0,
+   "inconclusive": 0.75,
+   "superiority": 0.014
+  },
+  "rules=60 b=0.85 k=12 delta=+0.05 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.011,
+   "equivalence": 0.014,
+   "inferiority": 0.0,
+   "inconclusive": 0.975,
+   "superiority": 0.701
+  },
+  "rules=60 b=0.85 k=12 delta=+0.10 rho=0.5 (97.5% CI, Holm over 2 families)": {
+   "benefit": 0.731,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.269,
+   "superiority": 1.0
+  }
+ }
+}

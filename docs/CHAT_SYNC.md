@@ -331,3 +331,29 @@ Q1 artifact package, after TARA, in order:
   incorrect assurance there, proposed did not. O4: neutral-frame deletion check under-reports rule loss in real
   summaries -> deletion checks must be context-matched. Decisions v2: conventional 1 false assurance; proposed 0, but
   12/20 insufficient and ~3.2x cost. See OVERSIGHT_DEMO_RESULTS.md (v2 section).
+
+## External "Research Advisory" assessment (2 Dec, ChatGPT export): triage (synced 13 Dec)
+- Agreed and already covered: mixed result; "not significant" is not equivalence; deletion-like is behavioural;
+  270 vs 2,646 candidate episodes; FDAH; independent annotation, matched contexts, permitted probes, family hold-out.
+- Correction to chat wording: for RQ4 the point estimate **favours deletion** (89% vs 98%, CI −18 to 0 pp). Say
+  "mutants were not shown worse than deletion, but the estimate leans towards deletion", never "neither won".
+- Errors in that assessment: 0.591 is the size- and class-matched mutant average, not "combined synthetic"; size and
+  balance were already matched; deletion + intact is 0.910, not 0.899. "Contextual decay" tests would not be rule
+  mutants (scope boundary). Its 1–10 scores are subjective; never quote them.
+- New point adopted: native compaction (built-in agent-framework summarisation) as a limitation and next step.
+
+## V3 handover brief (13 Dec): first response, no spend
+- Reconciliation: `docs/handover_reconciliation.md` (commit 59dd92d = tag paper-v2.3-20261208; two manuscripts and
+  three titles coexist; human review still 0/12 spans, 0/60 grader verdicts, labels not returned).
+- Critical review: `docs/v3/CRITICAL_REVIEW.md` (gap analysis, method validation with 5 disagreements, weaknesses,
+  prioritised plan, readiness matrix: not Q1-ready; registered report route recommended).
+- Revised protocol draft: `protocol/confirmatory_v3_DRAFT.md` (H1 unchanged; new key secondary H1b = conditional
+  contrast partial minus deletion stratum; [DECIDE] items for the author).
+- Power and budget: `reports/power_and_budget.md`, `paper/analysis/power_sim_v3.py` (offline). Key finding: at
+  m = 0.05 equivalence is rarely reachable below the ceiling; residues per rule (k) matters as much as rules; full
+  confirmatory study ≈ $250–700 API but ≈ 180–210 human hours (≈ 100 from people other than the author).
+- Brief right, repo to fix: v2.3 abstract pools STOP across a protocol amendment (10/108, Fisher p = .0016);
+  report the corrected run 4/72 vs 0/72 (p = .12) as principal.
+- Cohort participants are not named in public files (roles only).
+- Author decisions pending: manuscript of record and frozen title/RQs; B* and amortisation; margin justification and
+  optional equivalence margin; reference-probe mix; s.
