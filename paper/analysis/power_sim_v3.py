@@ -10,6 +10,7 @@ Adds three questions the original grid does not answer:
   D. When can "practical equivalence" be concluded at all? True delta = 0; vary margin, effect spread and
      residues per rule.
   E. The proposed design: 50-60 qualifying rules per family, k = 12, Holm over two families.
+  F. Multi-family multiplicity (addendum section 6): anchor family at 95% (gatekeeping) vs Bonferroni over 3 or 5.
 
     python paper/analysis/power_sim_v3.py     (from the repository root; offline, about a minute)
 """
@@ -149,10 +150,19 @@ def main() -> None:
                     verdict_rates(n, 12, b, delta, 0.5, 0.975, rng)
     out["E_proposed_design_k12_holm"] = e
 
+    f = {}
+    for level, label in ((0.95, "anchor family, gatekeeping"), (1 - 0.05 / 3, "Bonferroni over 3 families"),
+                         (1 - 0.05 / 5, "Bonferroni over 5 families")):
+        for b in (0.70, 0.85):
+            for delta in (0.0, 0.10):
+                f[f"rules=60 b={b:.2f} k=12 delta={delta:+.2f} rho=0.5 ({label}, {level:.4f} CI)"] = \
+                    verdict_rates(60, 12, b, delta, 0.5, level, rng)
+    out["F_multifamily_levels"] = f
+
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, indent=1) + "\n")
     for sec in ("A_small_designs_95", "B_per_family_holm_975", "C_conditional_contrast", "D_equivalence_sensitivity",
-                "E_proposed_design_k12_holm"):
+                "E_proposed_design_k12_holm", "F_multifamily_levels"):
         print(f"\n== {sec}")
         for key, r in out[sec].items():
             print(f"{key:95s} {r}")

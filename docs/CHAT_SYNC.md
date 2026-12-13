@@ -385,3 +385,18 @@ Q1 artifact package, after TARA, in order:
   principal (4/72 vs 0/72, Fisher p = .12), no pooled test; Appendix F tag fixed.
 - Helper kit: `docs/helpers/HELPER_KIT.md`, `docs/helpers/reference_probes_TEMPLATE.csv`, blinded grader sheet
   `docs/review/grader_review_BLIND.csv` (`scripts/make_blind_grader_sheet.py`) for an independent second reviewer.
+
+## V3.1 review addendum (multi-model), 13 Dec evening: offline response
+- A1–A6 closed in code (`20af1e3`): design manifest (`mtm manifest`), fail-closed gate for `confirmatory: true`
+  configs with audit reports in `audits/`, duplicate quarantine, schema and step-cap censoring checks, manifest-based
+  ledger, decision rule with identification bounds + cluster bootstrap (`mtm/confirmatory.py`). A real bug found and
+  fixed: the first audit called every step-cap episode "truncated". Details: `docs/review/INDEPENDENT_AUDIT_FOLLOWUP.md`.
+- STOP: summary-level view (3 of 12 summaries, paired 3–0, exact p = .25) proposed for v2.4, **to verify on the
+  run file first**.
+- Multi-model proposal: `docs/research/MULTIMODEL_DESIGN.md`, `reports/power_and_budget_multimodel.md`. Minimum tier
+  (Claude, Qwen, held-out DeepSeek agents; Claude and Qwen compactors; 5 anchor cells) ≈ $450–900 API, ≈ 230 h;
+  recommended (+ GPT, Gemini) ≈ $4,000–8,000, ≈ 285 h. Disagreements with the addendum: per-family multiplicity
+  removes power (anchor + replications instead), one reference tokenizer for nominal budgets, discovery gate per
+  compactor, five families is not automatically better.
+- New registers: `docs/review/AUTHOR_DECISIONS.md` (D1–D12), `docs/review/PUBLICATION_READINESS.md`.
+- Literature: protocol drafted (`docs/research/LITERATURE_SEARCH_PROTOCOL.md`); searches not yet run.

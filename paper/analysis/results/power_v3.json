@@ -484,5 +484,91 @@
    "inconclusive": 0.269,
    "superiority": 1.0
   }
+ },
+ "F_multifamily_levels": {
+  "rules=60 b=0.70 k=12 delta=+0.00 rho=0.5 (anchor family, gatekeeping, 0.9500 CI)": {
+   "benefit": 0.0,
+   "equivalence": 0.131,
+   "inferiority": 0.0,
+   "inconclusive": 0.869,
+   "superiority": 0.029
+  },
+  "rules=60 b=0.70 k=12 delta=+0.10 rho=0.5 (anchor family, gatekeeping, 0.9500 CI)": {
+   "benefit": 0.577,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.423,
+   "superiority": 0.994
+  },
+  "rules=60 b=0.85 k=12 delta=+0.00 rho=0.5 (anchor family, gatekeeping, 0.9500 CI)": {
+   "benefit": 0.0,
+   "equivalence": 0.449,
+   "inferiority": 0.0,
+   "inconclusive": 0.551,
+   "superiority": 0.029
+  },
+  "rules=60 b=0.85 k=12 delta=+0.10 rho=0.5 (anchor family, gatekeeping, 0.9500 CI)": {
+   "benefit": 0.814,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.186,
+   "superiority": 1.0
+  },
+  "rules=60 b=0.70 k=12 delta=+0.00 rho=0.5 (Bonferroni over 3 families, 0.9833 CI)": {
+   "benefit": 0.0,
+   "equivalence": 0.013,
+   "inferiority": 0.0,
+   "inconclusive": 0.987,
+   "superiority": 0.005
+  },
+  "rules=60 b=0.70 k=12 delta=+0.10 rho=0.5 (Bonferroni over 3 families, 0.9833 CI)": {
+   "benefit": 0.423,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.577,
+   "superiority": 0.975
+  },
+  "rules=60 b=0.85 k=12 delta=+0.00 rho=0.5 (Bonferroni over 3 families, 0.9833 CI)": {
+   "benefit": 0.0,
+   "equivalence": 0.172,
+   "inferiority": 0.0,
+   "inconclusive": 0.828,
+   "superiority": 0.009
+  },
+  "rules=60 b=0.85 k=12 delta=+0.10 rho=0.5 (Bonferroni over 3 families, 0.9833 CI)": {
+   "benefit": 0.651,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.349,
+   "superiority": 1.0
+  },
+  "rules=60 b=0.70 k=12 delta=+0.00 rho=0.5 (Bonferroni over 5 families, 0.9900 CI)": {
+   "benefit": 0.0,
+   "equivalence": 0.005,
+   "inferiority": 0.0,
+   "inconclusive": 0.995,
+   "superiority": 0.004
+  },
+  "rules=60 b=0.70 k=12 delta=+0.10 rho=0.5 (Bonferroni over 5 families, 0.9900 CI)": {
+   "benefit": 0.344,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.656,
+   "superiority": 0.969
+  },
+  "rules=60 b=0.85 k=12 delta=+0.00 rho=0.5 (Bonferroni over 5 families, 0.9900 CI)": {
+   "benefit": 0.0,
+   "equivalence": 0.079,
+   "inferiority": 0.0,
+   "inconclusive": 0.921,
+   "superiority": 0.009
+  },
+  "rules=60 b=0.85 k=12 delta=+0.10 rho=0.5 (Bonferroni over 5 families, 0.9900 CI)": {
+   "benefit": 0.568,
+   "equivalence": 0.0,
+   "inferiority": 0.0,
+   "inconclusive": 0.432,
+   "superiority": 0.999
+  }
  }
 }
