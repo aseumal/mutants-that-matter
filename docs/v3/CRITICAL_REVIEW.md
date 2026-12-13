@@ -122,7 +122,8 @@ The cohort decks are inspiration, not evidence, and several are standard practic
    unreachable at k = 6 (≤ 21% even with 80 rules and Δ = 0) and still unlikely in the proposed design (14–25%).
    Pre-register this explicitly, and decide whether a separately justified equivalence margin is needed, or a reader
    will mistake regime for method.
-2. **Pooling across a protocol amendment.** STOP v1 and v2 differ by fixes; pooled Fisher p = .0016 vs corrected-run
+2. **Pooling the hypothesis-generating run with its replication.** STOP v1 suggested the effect and v2 was run to test
+   it (the v2 amendment fixed O3 and O5, not STOP); pooled Fisher p = .0016 vs replication-run
    p = .12. Fix the v2.3 abstract.
 3. **Fragile pilot contrast.** 98% vs 89% rests on 6 residues in 5 rules; with 17 informative clusters any interval
    is unstable. Never quote it without the cluster count.

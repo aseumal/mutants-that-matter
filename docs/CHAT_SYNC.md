@@ -352,7 +352,8 @@ Q1 artifact package, after TARA, in order:
 - Power and budget: `reports/power_and_budget.md`, `paper/analysis/power_sim_v3.py` (offline). Key finding: at
   m = 0.05 equivalence is rarely reachable below the ceiling; residues per rule (k) matters as much as rules; full
   confirmatory study ≈ $250–700 API but ≈ 180–210 human hours (≈ 100 from people other than the author).
-- Brief right, repo to fix: v2.3 abstract pools STOP across a protocol amendment (10/108, Fisher p = .0016);
+- Brief right, repo to fix: v2.3 abstract pools the STOP discovery run with its replication (10/108, Fisher p = .0016;
+  the v2 amendment fixed O3/O5, not STOP);
   report the corrected run 4/72 vs 0/72 (p = .12) as principal.
 - Cohort participants are not named in public files (roles only).
 - Author decisions pending: manuscript of record and frozen title/RQs; B* and amortisation; margin justification and

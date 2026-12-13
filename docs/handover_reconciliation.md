@@ -57,7 +57,7 @@ a missingness ledger with identification bounds, held-out rules, independent ref
 
 | # | Brief | Repository | Resolution |
 | --- | --- | --- | --- |
-| 1 | STOP result: use the corrected run, 4/72 vs 0/72 (Fisher p = .12), as the principal descriptive result | v2.3 abstract pools both runs: 10/108 vs 0/108 | **Brief is right.** The runs differ by a protocol amendment (O3, O5 fixes). Pooling gives Fisher p = .0016, which overstates the evidence. Report v2 as principal, v1 separately, no pooled test |
+| 1 | STOP result: use the corrected run, 4/72 vs 0/72 (Fisher p = .12), as the principal descriptive result | v2.3 abstract pools both runs: 10/108 vs 0/108 | **Brief is right.** v1 suggested the STOP effect and v2 was the replication run to test it (its amendment fixed O3 and O5, not STOP). Pooling the run that generated the hypothesis with the run that tested it gives Fisher p = .0016, which overstates the evidence. Report v2 as principal, v1 separately, no pooled test. **Done in v2.4 draft (13 Dec), pending author review** |
 | 2 | 23,669 cumulative episodes, 306 tests, 56 commits | Episode total not found in any repository file; 315 tests; 54 commits | Effort indicators only; recount from `runs/*/usage.jsonl` on the author's machine before quoting |
 | 3 | Appendix E "8–12 probes per rule" | Appendix E: "10 to 15 clause-mapped probes per rule" | Minor; the revised protocol sets probes from the power and labor budget |
 | 4 | Primary at equal total cost | Same (PREREGISTRATION_DRAFT.md, Appendix E) | Consistent. See the critical review: the cost accounting needs a justified B* and amortisation rule before lock |
