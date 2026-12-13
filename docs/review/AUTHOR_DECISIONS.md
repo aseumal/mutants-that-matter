@@ -6,7 +6,7 @@ Claude's and are not decisions. Protocol-changing decisions become a versioned a
 | # | Decision | Options | Recommendation | Source | Status |
 | --- | --- | --- | --- | --- | --- |
 | D1 | Manuscript of record, title, RQs | `main.tex` (28 Nov) vs `main_v2_reframed.tex` (v2.4 draft); four titles in circulation | v2.4 draft as working draft; freeze title at registration | reconciliation §1 | Open |
-| D2 | Approve v2.4 diff (STOP per run, Appendix F tag) | Approve / edit / reject | Approve, plus the summary-level sentence once verified on the run file | `6d27ad5`; audit follow-up | Open |
+| D2 | Approve v2.4 diffs (STOP per run, Appendix F tag; related-work and bounds wording, 13 Dec night) | Approve / edit / reject | Approve, plus the summary-level sentence once verified on the run file | `6d27ad5`; audit follow-up | Open |
 | D3 | Discovery gate (numeric, before Phase B) | 10 faults / 5 rules; or ≥ 20 / ≥ 10 rules / ≥ 2 trajectory families | The stricter one, **per compactor family** | addendum 5.1; MULTIMODEL §5 | Open |
 | D4 | Budget unit | Words; tokens | Tokens, one reference estimator (chars/4) for nominal budgets; each model's own counts recorded | addendum 5.2; MULTIMODEL §5 | Open |
 | D5 | Primary budget B* and amortisation | One-shot; N = 10 uses as sensitivity | Same episode budget both arms (unchanged); N = 10 and equal money as sensitivities | protocol §6 | Open |

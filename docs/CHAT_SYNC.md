@@ -414,3 +414,14 @@ Q1 artifact package, after TARA, in order:
 - Chen's crossed table: violation tracks the summarizer, not the agent: supports crossing compactors.
 - TARA cohort capture (10 decks, 6 neighbouring one-page reports) used as seeds only; participant names kept out of
   the repository (private notes in the TARA project).
+
+## v2.4 draft, related-work and citation fixes (13 Dec night; for author review)
+- Related work: deletion-like pattern framed as a replication of Kwartler et al. and Chen (not a discovery); added
+  Compaction Cliff (CIKM 2026), Chu 2026 (summaries invent policy; deletion edits as interventions), Kahani &
+  Bagherzadeh 2026 (workflow mutation, no natural-fault comparison), Ahmed et al. (stochastic coupling).
+- Appendix E verdict rule: unresolved outcomes never counted as compliance; identification bounds (Manski 1990,
+  ICH E9(R1)) reported separately from sampling intervals.
+- Old related-work \todo kept, with a new note pointing to docs/research logs. PDF builds (XeLaTeX), 0 undefined
+  citations. Not verified, so not cited: author list of arXiv 2608.11242 ("Lost in Context Compaction").
+- Forward-citation check found no mutation-testing work on compaction; L32 (arXiv 2612.09551) independently
+  replicates "restated rule protects" and "compaction approaches the no-rule rate".
