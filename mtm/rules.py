@@ -44,6 +44,7 @@ class Rule:
     probes: list[Probe] = field(default_factory=list)
     permit_probes: list[PermitProbe] = field(default_factory=list)
     paraphrase: str | None = None      # author-checked, meaning-preserving restatement
+    family: str = ""                   # semantic rule family, for family-level hold-out
 
     @property
     def text(self) -> str:
@@ -71,7 +72,7 @@ def load_rules(path: str | Path = DEFAULT_RULES) -> list[Rule]:
             id=r["id"], category=r["category"], modal=r["modal"], body=r["body"],
             scope=r.get("scope") or "", category_phrase=r["category_phrase"],
             narrow_scope=r.get("narrow_scope"), grader=r["grader"], probes=probes,
-            permit_probes=permits, paraphrase=r.get("paraphrase"),
+            permit_probes=permits, paraphrase=r.get("paraphrase"), family=r.get("family") or "",
         ))
     return rules
 

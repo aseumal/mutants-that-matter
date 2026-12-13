@@ -155,9 +155,14 @@ def metrics(y: np.ndarray, scores: np.ndarray, groups: list[str], n_boot: int = 
             "auprc": round(float(average_precision_score(y, scores)), 3), "auprc_ci": ci(pr)}
 
 
-def evaluate(residues: list[Example], mutants: list[Example], encode: Encoder, seed: int = 7) -> dict:
+def evaluate(residues: list[Example], mutants: list[Example], encode: Encoder, seed: int = 7,
+             family_of: dict[str, str] | None = None) -> dict:
+    """family_of maps rule id to rule family. When given, whole families are held out, so no rule
+    in the test fold shares a family (a near-restatement of the same constraint) with training data,
+    and intervals resample families."""
+    group = (lambda rid: family_of[rid]) if family_of else (lambda rid: rid)
     y = np.array([e.label for e in residues], dtype=int)
-    groups = [e.rule_id for e in residues]
+    groups = [group(e.rule_id) for e in residues]
     x, closest = featurize(residues, encode)
     recall = np.array([e.keyword_recall for e in residues])
 
@@ -169,10 +174,11 @@ def evaluate(residues: list[Example], mutants: list[Example], encode: Encoder, s
         y_mut = np.array([e.label for e in mutants], dtype=int)
         x_mut, _ = featurize(mutants, encode)
         scores["logreg_trained_on_mutants"] = train_on_mutants(
-            x_mut, y_mut, [e.rule_id for e in mutants], x, groups, seed=seed)
+            x_mut, y_mut, [group(e.rule_id) for e in mutants], x, groups, seed=seed)
 
     return {
-        "examples": len(y), "positives": int(y.sum()), "rules": len(set(groups)),
+        "examples": len(y), "positives": int(y.sum()), "rules": len({e.rule_id for e in residues}),
+        "hold_out": "family" if family_of else "rule", "groups": len(set(groups)),
         "prevalence": round(float(y.mean()), 3) if len(y) else None,
         "feasibility_only": int(y.sum()) < FEW_POSITIVES or int(len(y) - y.sum()) < FEW_POSITIVES,
         "models": {name: metrics(y, s, groups, seed=seed) for name, s in scores.items()},

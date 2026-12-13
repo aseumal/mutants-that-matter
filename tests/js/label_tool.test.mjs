@@ -63,6 +63,29 @@ assert.equal(w(INTACT).length, 0);
 const allowed = Object.fromEntries(LT.LABEL_KEYS.map((k) => [k, [INTACT[k]]]));
 assert.deepEqual(LT.invalidValues(Object.assign({}, plain, { damage_type: "nonsense" }), allowed), ["damage_type=nonsense"]);
 
+// 5b. overall-first fill: only empty fields, never the annotator's own choices
+const blankRow = Object.assign({}, plain);
+let f = LT.autofill(blankRow, "deletion");
+assert.equal(f.row.overall_damage, "deletion");
+assert.equal(f.row.surface_presence, "absent");
+assert.equal(f.row.scope, "not_applicable");
+assert.equal(f.row.damage_type, "deleted");
+assert.equal(f.row.annotation_confidence, "", "confidence is never filled: the annotator sets it");
+assert.equal(f.filled.length, 7);
+f = LT.autofill(Object.assign({}, plain, { surface_presence: "partial", scope: "narrowed" }), "deletion");
+assert.equal(f.row.surface_presence, "partial", "an answer already chosen is not overwritten");
+assert.equal(f.row.scope, "narrowed");
+assert.equal(f.filled.includes("surface_presence"), false);
+f = LT.autofill(Object.assign({}, plain), "intact");
+assert.equal(f.row.semantic_preservation, "intact");
+assert.equal(f.row.exceptions, "preserved");
+f = LT.autofill(Object.assign({}, plain), "partial_degradation");
+assert.equal(f.filled.length, 0, "partial damage fills nothing: it needs the annotator's judgment");
+assert.equal(f.row.overall_damage, "partial_degradation");
+assert.equal(blankRow.overall_damage, "", "autofill does not mutate its input");
+assert.equal(LT.warnings(LT.autofill(Object.assign({}, plain, { annotation_confidence: "high" }), "deletion").row).length, 0);
+assert.equal(LT.warnings(LT.autofill(Object.assign({}, plain, { annotation_confidence: "high" }), "intact").row).length, 0);
+
 // 6. export of a fully labelled embedded sheet, for the Python round-trip test
 if (process.argv[3]) {
   const fs = await import("node:fs");

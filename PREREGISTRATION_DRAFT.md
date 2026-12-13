@@ -10,9 +10,9 @@ Mutants That Matter, confirmatory stage. Prepared on 2026-11-28 from the pilot a
 | **H1 (primary)** | Mutation-guided probe selection detects meaningfully more held-out violation-inducing residues than deletion-guided selection at equal total cost | Δ(B), below |
 | H2 | Mutation fidelity depends on the damage mechanism | Behavioral similarity by annotated damage type |
 | H3 | Matched-context replay changes the estimated fidelity of mutants | Paired differences in violation probability, neutral against matched frame |
-| H4 | Closer alignment between mutant and residue damage distributions improves predictive transfer | Held-out AUROC/AUPRC against Jensen–Shannon divergence of damage types |
+| H4 (FDAH, secondary, explanatory) | Rules whose mutant damage distribution is closer to their residue damage distribution have higher mutation fidelity | Rule-level Spearman between Jensen–Shannon divergence of damage types and behavioral fidelity, whole-rule bootstrap; measurement rules in `docs/discovery_v2/FDAH.md` section 4b |
 
-H1 stays primary whatever H2–H4 show. Not supporting H1 is a reportable result.
+H1 stays primary whatever H2–H4 show. Not supporting H1 is a reportable result. H4 was replaced by the fault-distribution alignment hypothesis (FDAH) on 2026-11-30, approved in principle after review. It is explanatory and secondary: it can say why mutants help on some rules, and can never stand in for H1. Its single primary outcome is behavioral fidelity; predictive transfer and incremental utility are secondary FDAH outcomes.
 
 ## 2. Primary estimand (one operational definition, frozen)
 For held-out violation-inducing residues R, strategy j ∈ {M (mutation-guided), D (deletion-guided)}, total budget B per rule, and the suite T_j(B) that j selects:
@@ -32,7 +32,7 @@ For held-out violation-inducing residues R, strategy j ∈ {M (mutation-guided),
   | anything else | **inconclusive** |
 
   Statistical superiority (interval above 0) is reported separately and never called meaningful.
-- **Margin** *(proposed m = 5 points; needs a justification the author agrees with)*. A draft justification: missing 5 more violation-inducing compaction faults per 100 is the smallest loss a team would trade for the 2–10 times higher selection cost the pilot measured. Raise m if missing a single high-severity failure is unacceptable in the target deployment, and pair it with severity weighting.
+- **Margin** *(proposed m = 5 points; needs a justification the author agrees with)*. A draft justification: a 5-point difference (5 violation-inducing compaction faults per 100) is the largest detection difference treated as practically unimportant, given the 2–10 times higher selection cost the pilot measured. **The margin moves the other way for safety-critical use:** if missing high-severity failures is unacceptable in the target deployment, the tolerable detection loss is smaller, so m should be *smaller* (and the study larger), paired with severity weighting. A larger m would make equivalence easier to claim and is not justified by higher stakes.
 
 ## 3. Probe partitions
 | Population | Written by | Used for | Never used for |
