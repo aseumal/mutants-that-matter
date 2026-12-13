@@ -357,3 +357,20 @@ Q1 artifact package, after TARA, in order:
 - Cohort participants are not named in public files (roles only).
 - Author decisions pending: manuscript of record and frozen title/RQs; B* and amortisation; margin justification and
   optional equivalence margin; reference-probe mix; s.
+
+## V3.1 handover (13 Dec, afternoon): reconciled, no spend
+- `docs/handover_reconciliation.md` §4 lists the 10 V3.1 changes and the repository's answer to each.
+- New offline code: `mtm/bounds.py` (paired worst-case bounds for Δ when reference positivity is unresolved; exact,
+  matches brute-force enumeration in `tests/test_bounds.py`). Not yet wired into `mtm outcomes`.
+- Protocol draft updated: 12 probes per rule (6 candidate, 4 reference, 2 permitted twins); confirmed positive /
+  not observed / unresolved reference classes; rules without positives excluded from the primary, reported, and
+  covered by an unconditional secondary; same episode budget for both arms with equal-money and amortisation
+  sensitivities; calibration only on partition B.
+- Feasibility: **reuse** the provisional run where the reuse rule holds (span unchanged, grader change regradable
+  offline, C5 off unless paraphrases approved); no new feasibility spend by default.
+- Brief inherits a stale number: Appendix E's "30–150 words" vs the token sweep actually designed and run
+  (50–2,500 tokens). Author decides; recommended: keep tokens, correct Appendix E.
+- v2.3 Appendix F cites tag `paper-v2.2-20261208`; fix to the v2.3 tag. `labels_a.csv` hash verified; the three
+  `runs/` hashes need the author's machine.
+- Author decisions now: discovery gate (numeric, before Phase B; recommended ≥ 20 partial faults, ≥ 10 rules,
+  ≥ 2 trajectories), budget sweep units, plus the earlier [DECIDE] items in the protocol draft.

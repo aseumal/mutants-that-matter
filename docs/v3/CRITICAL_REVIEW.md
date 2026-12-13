@@ -155,10 +155,10 @@ The cohort decks are inspiration, not evidence, and several are standard practic
 | P0 | v3 archive with DOI; ARCBench licence email sent | Author | 0 | DOI in README |
 | P0 | Fix STOP pooling in the v2.3 abstract; correction #6 (planned design) | Claude Code | 0 | Diff reviewed by author |
 | **P1** | Evaluator fault-injection tests (missing score, duplicate row, bad schema, wrong aggregation, timeout, truncated trace) on a disposable copy | Claude Code | 0 | Tests pass; frozen data untouched |
-| P1 | Missingness ledger: intended / completed / invalid / unknown by arm, identification bounds | Claude Code | 0 | `mtm outcomes` reports bounds |
+| P1 | Missingness ledger: intended / completed / invalid / unknown by arm; paired worst-case bounds for Δ (`mtm/bounds.py`, done 13 Dec) wired into `mtm outcomes` | Claude Code | 0 | `mtm outcomes` reports bounds |
 | P1 | Results contract: `results.json`, schema, snapshot test that regenerates paper tables | Claude Code | 0 | Test fails on any changed number |
 | P1 | Systematic literature search log (strings, databases, dates, inclusion, full texts read) | Author (Claude assists) | 0 | `docs/related/SEARCH_LOG.md` |
-| **P2** | Final feasibility run after P0, natural-residue outcomes reported | Claude Code on approval | ≈ $0.80 | Report with denominators |
+| **P2** | Feasibility: reuse the provisional run where the reuse rule in `docs/handover_reconciliation.md` §4 holds; re-run only invalidated residues | Claude Code on approval | $0 to ≈ $0.80 | Report with denominators, exploratory |
 | P2 | Discovery Phase A on the open-weight family; Phase B band on both | On approval | ≈ $5–20 | Fault-supply gate evaluated on labels only |
 | P2 | Re-run power with estimated ρ, between-rule spread, k, unknown rate | Claude Code | 0 | `reports/power_and_budget.md` v2 |
 | **P3** | Held-out rules (new families), candidate probes (author), reference probes (second person), split manifest with hashes | Author + second person | 0 | `protocol/split_manifest.json` |
@@ -190,6 +190,6 @@ honest routes:
 2. **Short exploratory paper now** (workshop or new-ideas track) on the pilot and the deletion baseline, clearly
    exploratory, while the confirmatory study runs.
 
-**Recommendation on advancing to feasibility:** advance to the *final* feasibility run only after P0 (human review
-and labels). Do not start discovery Phase B or any confirmatory spend before the power re-run with estimated
+**Recommendation on advancing to feasibility (updated for V3.1):** do not spend on a new feasibility run. After P0
+(human review and labels), audit the provisional run and reuse it where the reuse rule holds. Do not start discovery Phase B or any confirmatory spend before the power re-run with estimated
 parameters and the author's budget approval. This recommendation does not depend on whether mutation testing wins.

@@ -107,7 +107,8 @@ around 85%.
 $0.00032 per episode (1.45 agent calls per episode on average in v3). Stateful or longer episodes cost more; the
 range below allows ×2. Open-weight prices must be entered from the provider before any run.
 
-**Episodes per authored rule per family** (s = 10 replays, 4 reference probes, 6 candidate probes, about 11 mutants):
+**Episodes per authored rule per family** (s = 10 replays; 12 probes per rule within Appendix E's 10–15: 6 candidate,
+4 reference, 2 permitted twins; about 11 mutants):
 
 | Component | Episodes |
 | --- | --- |
