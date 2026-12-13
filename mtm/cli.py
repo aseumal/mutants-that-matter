@@ -103,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
                                         "continue-capped", "plan", "stage2", "import-run",
                                         "label-tool", "label-check", "label-agreement", "grader-check",
                                         "cost", "discovery-report", "label-sample", "outcomes",
-                                        "check-compaction", "oversight"])
+                                        "check-compaction", "oversight", "integrity"])
     ap.add_argument("files", nargs="*", help="label files for kappa or label-summary")
     ap.add_argument("-c", "--config", default="configs/pilot.yaml")
     ap.add_argument("-o", "--output", default=None)
@@ -182,6 +182,17 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(estimate(cfg, rules, Path(args.runs_dir) / cfg.run_name), indent=2))
         print("Each episode makes 1 to max_steps agent calls; v3 averaged 1.45 (5,076 episodes). Agree the spend before running.")
         return 0
+    if args.command == "integrity":   # offline: evaluator integrity audit of a finished run; reads only
+        from pathlib import Path
+
+        from .experiment import read_jsonl
+        from .integrity import audit_rows, check_table
+        from .outcomes import outcome_table
+        rows = read_jsonl(Path(args.runs_dir) / cfg.run_name / "behavior.jsonl")
+        audit = audit_rows(rows, {r.id: r for r in all_rules}, k=cfg.samples)
+        bad = check_table(outcome_table(rows, k=cfg.samples, reps=0))
+        print(json.dumps({k: v for k, v in audit.items() if k != "flags"} | {"table_inconsistent_groups": bad}, indent=2))
+        return 1 if audit["flagged_rows"] or bad else 0
     if args.command == "outcomes":   # offline: three-way outcomes and violation@k for a finished run
         from pathlib import Path
 
