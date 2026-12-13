@@ -77,10 +77,21 @@ under changed rules, probes, graders, filler, prompts or generative settings. Co
 pilot-design rows (`analysis.is_core`); Stage 2 rows go to `mtm/stage2.py`. Permitted probes were drafted by
 Claude and still need the author's review.
 
-## Status (as of 2026-11-29)
+## Status (as of 2026-12-13)
 
-First read `docs/CHAT_SYNC.md`: decisions and open choices from claude.ai chat sessions, branch state, the 7
-targeted paper corrections, and mentor feedback on the related projects.
+First read `docs/CHAT_SYNC.md` (latest sections at the end), then the V3.1 working set:
+- `docs/handover_reconciliation.md` (V3 and V3.1 briefs vs repo), `docs/v3/CRITICAL_REVIEW.md`
+- `protocol/confirmatory_v3_DRAFT.md` (H1 unchanged; [DECIDE] items), `reports/power_and_budget.md`,
+  `reports/power_and_budget_multimodel.md`, `docs/research/MULTIMODEL_DESIGN.md` (minimum tier recommended)
+- `docs/review/INDEPENDENT_AUDIT_FOLLOWUP.md` (A1-A6 closed in code), `docs/review/AUTHOR_DECISIONS.md` (D1-D12, all
+  open), `docs/review/PUBLICATION_READINESS.md`
+- `docs/research/literature_gap_matrix.md` (+ search and screening logs; first pass, 36 records)
+- Manuscript working draft: `paper/main_v2_reframed.tex` v2.4 (STOP per run, related work, bounds wording), pending
+  author approval (D2). Confirmatory configs must set `confirmatory: true` + `manifest_file` (fail-closed gate).
+- TARA cohort material: seeds only; never put participant names in this repository.
+Nothing is blocked on code; everything paid is blocked on human review (12 spans, 60 grader verdicts, labels).
+
+Earlier status (2026-11-29) follows.
 
 Readiness: see `Q1_READINESS.md` (not yet Q1-ready; blockers are human verification, literature, discovery on
 2 model families, held-out confirmatory, ARCBench replication). Handoff with all pilot numbers: `PROJECT_HANDOFF.md`.
